@@ -944,7 +944,7 @@ class Albus(ScreenMixin, WebMixin):
 
     def st_save(self, t, env):
         if t[2:4] == ["as", "such"]:  # save NAME as such [as KEY: "Text" ...] [vorläufig]
-                self.put(t[1], self.such(t[1], t[4:], env), env)
+            self.put(t[1], self.such(t[1], t[4:], env), env)
         elif t[2:5] == ["as", "copy", "of"] and len(t) >= 6:  # save Y as copy of X [with a = 1, b = 2]: Kopie mit einzelnen Änderungen [vorläufig]
             src = self.get(t[5], env)
             new = copy.deepcopy(src)
@@ -1007,11 +1007,11 @@ class Albus(ScreenMixin, WebMixin):
             else:  # ohne Anführungszeichen und ohne "as file": Variable setzen
                 self.put(target[0], value, env)
 
-        def st_on(self, t, env):
+    def st_on(self, t, env):
         if t[1] == "path":  # on path "/x" do FUNC: eine Webseite [vorläufig]
-                self.routes[unquote(t[2])] = t[4]
+            self.routes[unquote(t[2])] = t[4]
         elif t[1] == "key" and "do" in t:  # on key NAME do FUNC
-                self.keymap[t[2]] = (t[4], None) if len(t) == 5 else (" ".join(t[4:]), env)  # ein Name oder eine ganze Zeile
+            self.keymap[t[2]] = (t[4], None) if len(t) == 5 else (" ".join(t[4:]), env)  # ein Name oder eine ganze Zeile
         elif t[1] == "key":  # on key BASIC up count: eine Taste abwarten
             keys = KEYSETS.get(t[2], (t[2],))
             while True:
@@ -1019,7 +1019,7 @@ class Albus(ScreenMixin, WebMixin):
                     self.exec_line(" ".join(t[3:]), env)
                     break
         else:
-                return _OTHER
+            return _OTHER
 
     def st_break(self, t, env):
         if not self.loops:
@@ -1072,7 +1072,7 @@ class Albus(ScreenMixin, WebMixin):
 
     def st_step(self, t, env):  # up/down/mult/div X [N]: X = X + N, - N, * N, / N (ohne N: 1) [vorläufig]
         amount = self.expr(t, 2, env)[0] if len(t) > 2 else 1
-        self.put(t[1], self.call(STEPS[head], [self.get(t[1], env), amount]), env)
+        self.put(t[1], self.call(STEPS[t[0]], [self.get(t[1], env), amount]), env)
 
     def do_if(self, t, env):
         """if A lt B do X lest A equal B do Y lest chaos do Z   (lt/mt/equal oder less than/more than/equal to)
@@ -1335,6 +1335,8 @@ class Albus(ScreenMixin, WebMixin):
 
 
     def call(self, name, args):
+        if name in self.funcs and name != "load" and name != "cinput":  # eigene Funktion: gleich ausführen (load/cinput gehen immer vor)
+            return self.call_user(name, args)
         if name == "load":
             with open(args[0], encoding="utf-8") as f:
                 return f.read()
@@ -1358,6 +1360,9 @@ class Albus(ScreenMixin, WebMixin):
                 return 0
         if name in self.native and name not in self.funcs:
             return self.native[name][1](*args)
+        return self.call_user(name, args)
+
+    def call_user(self, name, args):
         params, body = self.funcs[name]
         # implizit: fehlende Parameter kommen aus der gleichnamigen Variable
         args, defs = list(args), self.defaults.get(name, {})
