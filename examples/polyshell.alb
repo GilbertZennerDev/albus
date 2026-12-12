@@ -1,0 +1,131 @@
+#polyshell: type Bash, it runs in PowerShell. `dry LINE` only shows the translation (provisional, a small core of the C++ PolyShell). Rules live in examples\polyshell.rules, one "command=powershell" per line.
+init text rules
+init text quote_mark
+init text line
+init text shown
+fn find_rule with key:
+    init counter n
+    save lines_in rules as total
+    loop until n equals total:
+        up n
+        save line_of rules and n as row
+        save before_of row and "=" as name
+        if name equal to key cancel after_of row and "="
+    cancel ""
+fn quote_word with w:
+    if w equal to "" cancel ""
+    save replace w and "$" and "$env:" as env_w
+    if starts_with w and "$" equal to "yes" cancel env_w
+    save join quote_mark and w as t
+    join t and quote_mark
+fn quote_all with args:
+    init counter n
+    save "" as out
+    loop until n equals 40:
+        up n
+        save word_of args and n as w
+        if w equal to "" cancel out
+        save quote_word w as q
+        if out equal to "" save q as out lest chaos save join out and " " as out
+        if n mt 1 save join out and q as out
+    out
+fn quote_text with args:
+    save replace args and quote_mark and "" as plain
+    quote_word plain
+fn fill with tpl and args:
+    save quote_all args as every
+    save quote_text args as whole
+    save word_of args and 1 as first_raw
+    save quote_word first_raw as first
+    save word_of args and 2 as second_raw
+    save quote_word second_raw as second
+    save before_of args and "=" as var_name
+    save after_of args and "=" as var_value
+    save quote_word var_value as var_quoted
+    save "" as path
+    save "" as lines
+    if second_raw equal to "" save "" as path lest chaos save join " -Path " and second as path
+    if second_raw equal to "" save "" as lines lest chaos save " | ForEach-Object { $_.Line }" as lines
+    save replace tpl and "{all}" and every as t
+    save replace t and "{text}" and whole as t
+    save replace t and "{r1}" and first_raw as t
+    save replace t and "{1}" and first as t
+    save replace t and "{2}" and second as t
+    save replace t and "{path}" and path as t
+    save replace t and "{lines}" and lines as t
+    save replace t and "{name}" and var_name as t
+    save replace t and "{value}" and var_quoted as t
+    trim t
+fn by_flag with seg:
+    save word_of seg and 1 as cmd
+    save word_of seg and 2 as flag
+    save join cmd and " " as key
+    save join key and flag as key
+    save join key and " *" as key
+    save find_rule key as tpl
+    if tpl equal to "" cancel ""
+    save rest_of seg and 3 as args
+    fill tpl and args
+fn by_plain with seg:
+    save word_of seg and 1 as cmd
+    save join cmd and " *" as key
+    save find_rule key as tpl
+    if tpl equal to "" cancel ""
+    save rest_of seg and 2 as args
+    fill tpl and args
+fn translate_one with seg:
+    save trim seg as seg
+    save find_rule seg as hit
+    if hit equal to "" save by_flag seg as hit
+    if hit equal to "" save by_plain seg as hit
+    if hit equal to "" save seg as hit
+    hit
+fn translate_pipe with text:
+    init counter n
+    save parts_in text and " | " as total
+    save "" as out
+    loop until n equals total:
+        up n
+        save part_of text and " | " and n as piece
+        save translate_one piece as done_piece
+        save join out and " | " as glue
+        if n equal to 1 save done_piece as out lest chaos save join glue and done_piece as out
+    out
+fn translate with line:
+    init counter n
+    save parts_in line and " && " as total
+    save "" as out
+    loop until n equals total:
+        up n
+        save part_of line and " && " and n as piece
+        save translate_pipe piece as done_piece
+        save join out and " && " as glue
+        if n equal to 1 save done_piece as out lest chaos save join glue and done_piece as out
+    out
+fn run_script with code:
+    store_file code and ".polyshell_run.ps1"
+    run_live "pwsh -NoProfile -File .polyshell_run.ps1"
+fn handle with line:
+    save trim line as line
+    if line equal to "" cancel ""
+    if line equal to "exit" exit
+    save rest_of line and 2 as after_dry
+    save translate after_dry as dry_ps
+    save starts_with line and "dry " as is_dry
+    if is_dry equal to "yes" cancel join "  -> " and dry_ps
+    save translate line as ps
+    write join "  -> " and ps
+    save run_script ps as code
+    cancel ""
+fn show_it with answer:
+    if answer equal to "" cancel ""
+    write answer
+fn polyshell:
+    save load "examples/polyshell.rules" as rules
+    save "\"" as quote_mark
+    loop until line equals "exit":
+        put "polyshell> "
+        save cinput as line
+        save handle line as shown
+        show_it shown
+exec polyshell

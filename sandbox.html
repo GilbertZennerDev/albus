@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>albus Sandbox</title>
+<style>
+:root{--bg:#faf8f4;--fg:#2a2622;--dim:#7a7068;--card:#fff;--line:#d9d2c8;--ok:#3e7d4f;--warn:#b7791f;--bad:#c0392b;--acc:#6b4e9b;--acc2:#e08a3c;--code:#f3efe8;--kw:#6b4e9b;--str:#2f7a4a;--num:#b7791f;--com:#9a9086}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1b19;--fg:#ece6dd;--dim:#9a9086;--card:#272422;--line:#3d3834;--ok:#6fbf86;--warn:#e3a94f;--bad:#ef7b6e;--acc:#b79be0;--acc2:#f0a460;--code:#201e1c;--kw:#b79be0;--str:#7fd29a;--num:#e3a94f;--com:#7d746b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+header{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#fff;padding:14px 16px}
+header .in{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:22px;letter-spacing:.5px} header p{margin:0;opacity:.9;font-size:14px}
+.stats{display:flex;gap:10px;flex-wrap:wrap} .stat{background:rgba(255,255,255,.18);border-radius:99px;padding:3px 12px;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px;display:grid;grid-template-columns:260px 1fr;gap:16px}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}}
+nav{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;align-self:start}
+nav button.les{display:flex;width:100%;align-items:center;gap:8px;background:none;border:0;border-radius:8px;padding:7px 8px;text-align:left;color:var(--fg);font:inherit;font-size:14px;cursor:pointer}
+nav button.les:hover{background:var(--code)} nav button.les.on{background:var(--code);outline:2px solid var(--acc)}
+.pips{margin-left:auto;display:flex;gap:2px} .pip{width:7px;height:7px;border-radius:50%;background:var(--line)} .pip.f{background:var(--ok)}
+.due{width:8px;height:8px;border-radius:50%;background:var(--acc2);flex:none}
+.btn{font:inherit;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;background:var(--acc);color:#fff}
+.btn.sec{background:var(--code);color:var(--fg);border:1px solid var(--line)} .btn:disabled{opacity:.5;cursor:default}
+nav .btn{width:100%;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+h2{margin:0 0 6px;font-size:20px} .goal{background:var(--code);border-left:4px solid var(--acc2);padding:8px 12px;border-radius:6px;margin:10px 0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:99px;padding:4px 12px;cursor:pointer}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)} .tab .rec{font-size:11px;opacity:.8}
+pre,textarea,input.gap,.code{font:14px/1.5 ui-monospace,Consolas,monospace}
+.code,textarea{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--fg);white-space:pre;overflow-x:auto;margin:0}
+textarea{width:100%;min-height:150px;resize:vertical;tab-size:4;white-space:pre}
+textarea.small{min-height:44px}
+.kw{color:var(--kw);font-weight:600}.st{color:var(--str)}.nu{color:var(--num)}.co{color:var(--com);font-style:italic}
+.ok{color:var(--ok)}.bad{color:var(--bad);background:rgba(192,57,43,.15);border-radius:2px}.dimc{color:var(--dim)}
+.caret{border-left:2px solid var(--acc2);margin-left:-1px}
+input.gap{background:var(--card);color:var(--fg);border:2px dashed var(--acc2);border-radius:6px;padding:0 4px;text-align:center}
+input.gap.right{border-style:solid;border-color:var(--ok)} input.gap.wrong{border-style:solid;border-color:var(--bad)}
+.out{min-height:44px;white-space:pre-wrap} .out.err{color:var(--bad)} .label{font-size:13px;color:var(--dim);margin:8px 0 3px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.msg{font-weight:600} .msg.ok{color:var(--ok)} .msg.bad{color:var(--bad)}
+.pop{animation:pop .6s ease-out} @keyframes pop{0%{transform:scale(.9);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}
+.boxes{display:flex;gap:4px;margin:4px 0 0}.bx{flex:1;height:8px;border-radius:4px;background:var(--line)}.bx.f{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.tip{color:var(--dim);font-size:13px}
+code{font-family:ui-monospace,Consolas,monospace;background:var(--code);padding:0 4px;border-radius:4px}
+</style></head><body>
+<header><div class="in"><div><h1>albus Sandbox</h1><p>Lernen durch Wiederholung: abschreiben, Lücken füllen, aus dem Kopf schreiben.</p></div>
+<div class="stats"><span class="stat" id="st-due">fällig: –</span><span class="stat" id="st-done">gemeistert: –</span><span class="stat" id="st-streak">Serie: –</span></div></div></header>
+<div class="wrap">
+<nav aria-label="Lektionen"><button class="btn" id="next">Nächste fällige Lektion</button><div id="list"></div>
+<button class="btn sec" id="play" style="margin-top:8px;margin-bottom:0">Freies Spielfeld</button></nav>
+<main id="main"></main>
+</div>
+<script id="lessons" type="application/json">[{"id": "hello", "title": "Hallo sagen", "text": ["Mit `write` gibst du Text aus. Text steht in Anführungszeichen, am Ende kommt `to console`."], "goal": "Gib hello aus.", "solution": "write \"hello\" to console", "gaps": ["write", "console"], "expected": "hello"}, {"id": "save", "title": "Merken mit save", "text": ["`save WERT as NAME` merkt sich einen Wert. Danach nutzt du den Namen wie den Wert.", "Mit `and` hängst du mehrere Dinge in einer Ausgabe aneinander."], "goal": "Merke dir den Namen Anna und begrüße sie.", "solution": "save \"Anna\" as name\nwrite \"hello\" and name to console", "gaps": ["save", "as", "and"], "expected": "hello Anna"}, {"id": "math", "title": "Rechnen in Wörtern", "text": ["Rechnen schreibst du wie in der Schule: `2 plus 3`. Mal und geteilt gehen vor: `2 plus 3 times 4` rechnet 2 + (3 · 4) = 14.", "Auch `minus`, `times`, `over` (teilen), `sqrt`, `floor`, `round` gibt es. Die alte Schreibweise `plus 2 and times 3 and 4` geht weiterhin."], "goal": "Rechne 2 plus (3 mal 4).", "solution": "write 2 plus 3 times 4 to console", "gaps": ["plus", "times"], "expected": "14"}, {"id": "fn", "title": "Funktionen", "text": ["`fn NAME with PARAMETER:` baut eine Funktion. Der Inhalt steht eingerückt darunter. Aufgerufen wird sie mit `exec`, ohne Klammern."], "goal": "Baue greet und rufe sie mit Welt auf.", "solution": "fn greet with who:\n    write \"hello\" and who to console\n\nexec greet \"Welt\"", "gaps": ["fn", "with", "exec"], "expected": "hello Welt"}, {"id": "result", "title": "Werte zurückgeben", "text": ["Es gibt kein `return`: die **letzte Zeile** einer Funktion ist ihr Ergebnis. Eine Funktion kann man direkt in einer Ausgabe aufrufen, ohne `exec`. Früher raus willst du? `cancel` (siehe Ternär)."], "goal": "Verdopple 21.", "solution": "fn double with x:\n    times x and 2\n\nwrite double 21 to console", "gaps": ["double", "times"], "expected": "42"}, {"id": "ternary", "title": "Ternär und cancel", "text": ["`if` ist auch ein Wert: der Zweig, der stimmt, ist das Ergebnis, als letzte Zeile einer Funktion oder hinter `save ... as`. Ein Zweig darf auch `cancel` sein: die Funktion hört sofort auf (`cancel WERT` gibt dabei einen Wert mit)."], "goal": "Sage, ob eine Zahl negativ ist.", "solution": "fn sign with n:\n    if n lt 0 \"minus\" lest chaos \"plus\"\n\nwrite sign -3 to console\nsave if 1 lt 2 \"ja\" lest chaos \"nein\" as w\nwrite w to console", "gaps": ["lt", "lest", "as"], "expected": "minus\nja"}, {"id": "steps", "title": "Hoch, runter, mal, geteilt", "text": ["`up n 5` rechnet n + 5, `down n 5` n - 5, `mult n 5` n · 5, `div n 5` n : 5. `up n` und `down n` ohne Zahl ändern um 1."], "goal": "Starte bei 10, addiere 5, nimm mal 2.", "solution": "save 10 as n\nup n 5\nmult n 2\nwrite n to console", "gaps": ["up", "mult", "write"], "expected": "30"}, {"id": "if", "title": "Entscheiden mit if", "text": ["`if A lt B write ...` führt die Aktion nur aus, wenn es stimmt. `lt` heißt kleiner, `mt` größer. Dahinter steht gleich die Aktion (ein optionales `do` davor geht auch). Mit `lest` kommt die nächste Möglichkeit, `lest chaos` heißt: sonst."], "goal": "Sage, ob 3 kleiner als 2 ist.", "solution": "if 3 lt 2 write \"kleiner\" to console lest chaos write \"nicht kleiner\" to console", "gaps": ["lt", "write", "chaos"], "expected": "nicht kleiner"}, {"id": "loop", "title": "Zählen und wiederholen", "text": ["`init counter n` macht einen Zähler bei 0. `up n` zählt eins hoch. `loop until n equals 3:` wiederholt den eingerückten Block, bis die Bedingung stimmt. Schleifen stehen in einer Funktion."], "goal": "Zähle 1, 2, 3.", "solution": "fn count_up with limit:\n    init counter n\n    loop until n equals limit:\n        up n\n        write n to console\n\nexec count_up 3", "gaps": ["counter", "until", "up"], "expected": "1\n2\n3"}, {"id": "input", "title": "Eingabe lesen", "text": ["`cinput` liest eine Zeile Eingabe. Hier bekommt dein Programm die Zeile unten als Eingabe."], "goal": "Lies einen Namen und begrüße ihn.", "stdin": "Anna", "solution": "save cinput as name\nwrite \"hello\" and name to console", "gaps": ["cinput", "name"], "expected": "hello Anna"}, {"id": "bigdata", "title": "Listen: thing", "text": ["`init thing d` macht eine Liste (ein Objekt für alles). `add 5 to d` hängt an, `item 0 of d` liest (Zählung ab 0), `size of d` sagt die Länge."], "goal": "Füge 5 und 7 hinzu, zeige das zweite (item 1) und die Länge.", "solution": "init thing d\nadd 5 to d\nadd 7 to d\nwrite item 1 of d to console\nwrite size of d to console", "gaps": ["thing", "item", "size"], "expected": "7\n2"}, {"id": "assets", "title": "Ordner laden", "text": ["`use assets` lädt die Bibliothek, `load_models \"ordner\"` liest alle Dateien eines Ordners in die Sammlung `3dmodels`. Zugriff über den Dateinamen: `3dmodels.hero.blend`. Dasselbe gibt es für `textures`, `sounds` und `levels`."], "goal": "Lade die Modelle und zeige, was drin ist.", "solution": "use assets\nload_models \"examples/cube3d/models\"\nwrite 3dmodels to console\nwrite 3dmodels.hero.blend to console", "gaps": ["use", "load_models", "3dmodels"], "expected": "crate.blend hero.blend\nexamples/cube3d/models/hero.blend"}]</script>
+<script>
+"use strict";
+/* ============ Mini-albus (nur der Lernteil; gleiche Regeln wie albus.py) ============ */
+const LIBS = {assets: `fn load_models with folder:
+    get 3dmodels as such from folder
+fn load_textures with folder:
+    get textures as such from folder
+fn load_sounds with folder:
+    get sounds as such from folder
+fn load_levels with folder:
+    get levels as such from folder`};
+const VFS = {"examples/cube3d/models": ["crate.blend", "hero.blend"], "examples/cube3d/textures": ["brick.png", "wall.png"],
+             "examples/cube3d/sounds": ["door.wav", "step.wav"]};
+const TOKEN = /"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\d+[A-Za-z_][A-Za-z_0-9.]*|[A-Za-z_][A-Za-z_0-9.]*|-?\d+(?:\.\d+)?|,|:|\(|\)/g;
+class F { constructor(v) { this.v = v; } }
+class Err extends Error { constructor(msg, where) { super(msg); this.msg = msg; this.where = where; } }
+class Quit {}
+class Cancel { constructor(v) { this.v = v; } }
+const STEPS = {up: "plus", down: "minus", mult: "times", div: "over"};
+class Brk {}
+class BD { constructor() { this.a = []; } }
+class Assets { constructor(m) { this.m = m; } }
+const tokens = s => s.match(TOKEN) || [];
+const nv = v => typeof v === "number" ? v : v instanceof F ? v.v : null;
+const fmt = x => Number.isInteger(x) ? x + ".0" : String(x);
+function str(v) {
+  if (typeof v === "number") return String(v);
+  if (v instanceof F) return fmt(v.v);
+  if (v instanceof BD) return v.a.map(str).join(" ");
+  if (v instanceof Assets) return [...v.m.keys()].join(" ");
+  return v === undefined || v === null ? "" : String(v);
+}
+const mk = (x, f) => f ? new F(x) : x;
+const isF = (...v) => v.some(x => x instanceof F);
+function escHtml(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function stringEnd(s, i) {  // wie string_end in albus.py: Index hinter dem Text oder -1
+  if (s.startsWith('"""', i)) { const j = s.indexOf('"""', i + 3); return j < 0 ? -1 : j + 3; }
+  for (let j = i + 1; j < s.length;) {
+    if (s[j] === "\\" && j + 1 < s.length) j += 2;
+    else if (s[j] === '"') return j + 1;
+    else j++;
+  }
+  return -1;
+}
+function scan(raw) {  // [Index des Kommentars, Index eines nie geschlossenen Textes] (je -1 = keiner)
+  for (let i = 0; i < raw.length;) {
+    if (raw[i] === '"') { const e = stringEnd(raw, i); if (e < 0) return [-1, i]; i = e; }
+    else if (raw[i] === "#" || raw.substr(i, 2) === "//") return [i, -1];
+    else i++;
+  }
+  return [-1, -1];
+}
+function stripComment(raw) { const c = scan(raw)[0]; return c < 0 ? raw : raw.slice(0, c); }
+function unquote(tok) {  // wie unquote in albus.py
+  if (tok.startsWith('"""')) {
+    const lines = tok.slice(3, -3).split("\n");
+    if (lines.length && lines[0].trim() === "") lines.shift();
+    if (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
+    const pad = Math.min(...lines.filter(x => x.trim()).map(x => x.length - x.trimStart().length), Infinity);
+    return lines.map(x => x.slice(pad === Infinity ? 0 : pad)).join("\n");
+  }
+  return tok.slice(1, -1).replace(/\\(["\\n])/g, (m, c) => c === "n" ? "\n" : c);
+}
+function logicalLines(src, name) {  // mehrzeilige """-Texte werden EINE Zeile; [Zeile, Nummer]
+  const lines = src.split(/\r?\n/), out = []; let n = 0;
+  if (lines.length && lines[lines.length - 1] === "") lines.pop();
+  while (n < lines.length) {
+    let line = lines[n]; const start = n + 1; n++;
+    for (;;) {
+      const bad = scan(line)[1];
+      if (bad < 0 || !line.startsWith('"""', bad)) break;
+      if (n >= lines.length) throw new Err("ein mehrzeiliger Text wird nie geschlossen", "Zeile " + start + (name ? " in " + name : ""));
+      line += "\n" + lines[n]; n++;
+    }
+    out.push([line, start]);
+  }
+  return out;
+}
+function splitInline(text) {  // `fn f: for 3 with n: write n` -> drei Zeilen, wie in albus.py
+  if (text.includes('"""')) return [[0, text]];
+  const parts = []; let start = 0, quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === '"') quoted = !quoted;
+    else if (ch === ":" && !quoted && text[i + 1] === " " && text.slice(i + 2).trim()) {
+      const head = text.slice(start, i).trim().split(/\s+/)[0];
+      if (["fn", "for", "loop", "test"].includes(head)) { parts.push(text.slice(start, i + 1).trim()); start = i + 1; }
+    }
+  }
+  parts.push(text.slice(start).trim());
+  const out = [];
+  parts.forEach((part, k) => splitThen(part).forEach(x => out.push([k, x])));
+  return out;
+}
+function splitThen(text) {  // `A then B` = zwei Befehle auf derselben Stufe
+  const pieces = []; let start = 0, quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '"') quoted = !quoted;
+    else if (!quoted && text.startsWith(" then ", i) && text.slice(start, i).trim()) { pieces.push(text.slice(start, i).trim()); start = i + 6; }
+  }
+  pieces.push(text.slice(start).trim());
+  return pieces.filter(x => x);
+}
+function blockLines(pairs) {
+  const out = [];
+  for (const [raw, where] of pairs) {
+    const line = stripComment(raw).replace(/\t/g, "    ");
+    if (line.trim()) {
+      const ind = line.length - line.trimStart().length;
+      splitInline(line.trim()).forEach(([k, part]) => out.push({ind: ind + 4 * k, text: part, where}));
+    }
+  }
+  return out;
+}
+function expand(src, seen, srcName) {
+  const out = [];
+  logicalLines(src, srcName).forEach(([raw, num]) => {
+    const where = "Zeile " + num + (srcName ? " in " + srcName : "");
+    const s = stripComment(raw).trim(), w = s.split(/\s+/);
+    if (w[0] === "use" && w.length === 2 && w[1][0] === '"') throw new Err("use \"datei.alb\" geht in der Sandbox nicht (keine Dateien) – nur in echtem albus", where);
+    if (w[0] === "use" && w.length === 2) {
+      if (seen.has(w[1])) return;
+      seen.add(w[1]);
+      if (!(w[1] in LIBS)) throw new Err("Bibliothek '" + w[1] + "' gibt es in der Sandbox nicht (nur: " + Object.keys(LIBS).join(", ") + ")", where);
+      const ind = raw.slice(0, raw.length - raw.trimStart().length);
+      for (const l of expand(LIBS[w[1]], seen, "lib\\" + w[1] + ".alb")) out.push([ind + l[0], l[1]]);
+    } else out.push([raw, where]);
+  });
+  return out;
+}
+function relate(a, b) {
+  const x = nv(a), y = nv(b);
+  if (x !== null && y !== null) return x < y ? "lt" : x > y ? "mt" : "equal";
+  a = str(a); b = str(b);
+  return a < b ? "lt" : a > b ? "mt" : "equal";
+}
+const same = (a, b) => (nv(a) !== null && nv(b) !== null) ? nv(a) === nv(b) : str(a) === str(b) && typeof a === typeof b;
+const OPS = [["less", "than"], ["more", "than"], ["equal", "to"], ["lt"], ["mt"], ["equals"], ["equal"]];
+const OPNAME = {less: "lt", more: "mt", lt: "lt", mt: "mt"};
+
+function run(src, stdinText) {
+  const out = [], stdin = (stdinText || "").split("\n").filter((l, i, a) => !(i === a.length - 1 && l === "")), g = new Map(), funcs = new Map();
+  let steps = 0, inPos = 0, loops = 0;
+  const tick = () => { if (++steps > 20000) throw new Err("zu viele Schritte – Endlosschleife?"); };
+  let partial = "";
+  const print = s => { out.push(partial + s); partial = ""; };
+  const NAT = {
+    plus: [2, (a, b) => mk(nv(a) + nv(b), isF(a, b))], minus: [2, (a, b) => mk(nv(a) - nv(b), isF(a, b))],
+    times: [2, (a, b) => mk(nv(a) * nv(b), isF(a, b))],
+    over: [2, (a, b) => { const x = nv(a), y = nv(b) === 0 ? 0.001 : nv(b); return !isF(a, b) && nv(b) !== 0 && x % y === 0 ? x / y : new F(x / y); }],
+    sqrt: [1, a => { if (nv(a) < 0) throw new Err("sqrt einer negativen Zahl geht nicht"); return new F(Math.sqrt(nv(a))); }],
+    floor: [1, a => Math.floor(nv(a))],
+    round: [2, (a, n) => n === 0 ? Math.round(nv(a)) : mk(Math.round(nv(a) * 10 ** n) / 10 ** n, isF(a))],
+    number: [1, a => { const s = str(a).trim(); return /^[+-]?\d+$/.test(s) ? parseInt(s, 10) : 0; }],
+    read_stdin: [0, () => { const d = new BD(); d.a = [...new TextEncoder().encode(stdinText || "")]; return d; }],
+    numbers_of: [1, t => { const d = new BD(); for (const x of str(t).trim().split(/\s+/).filter(w => w)) { if (!/^-?\d+$/.test(x)) throw new Err("numbers_of: '" + x + "' ist keine ganze Zahl"); d.a.push(parseInt(x, 10)); } return d; }],
+    text_of: [3, (d, f, l) => { if (!(d instanceof BD)) throw new Err("text_of braucht ein thing mit Zahlen"); if (l < f) return ""; if (f < 0 || l >= d.a.length) throw new Err("text_of " + f + " bis " + l + " geht nicht (es hat " + d.a.length + " items)"); return new TextDecoder().decode(Uint8Array.from(d.a.slice(f, l + 1))); }],
+    put: [1, t => { partial += str(t); return ""; }],
+    compare: [2, relate], cinput: [0, () => { if (inPos >= stdin.length) throw new Quit(); return stdin[inPos++]; }],
+  };
+  const arity = n => funcs.has(n) ? funcs.get(n).params.length : (n in NAT ? NAT[n][0] : null);
+  const has = (n, env) => env.has(n) || g.has(n) || (n.includes(".") && has(n.split(".")[0], env));
+  function get(n, env) {
+    if (env.has(n)) return env.get(n);
+    if (g.has(n)) return g.get(n);
+    if (n.includes(".") && has(n.split(".")[0], env)) {
+      const i = n.indexOf("."), base = n.slice(0, i), key = n.slice(i + 1), c = get(base, env);
+      if (!(c instanceof Assets)) throw new Err("'" + base + "' ist keine Sammlung");
+      if (!c.m.has(key)) throw new Err("'" + key + "' gibt es in " + base + " nicht (da sind: " + str(c) + ")");
+      return c.m.get(key);
+    }
+    throw new Err("'" + n + "' kenne ich nicht");
+  }
+  const put = (n, v, env) => { (!env.has(n) && g.has(n) ? g : env).set(n, v); };
+  const bigdata = (n, env) => { const v = get(n, env); if (!(v instanceof BD)) throw new Err("'" + n + "' ist kein thing"); return v; };
+  const index = (num, d, n) => { if (!Number.isInteger(num) || num < 0 || num >= d.a.length) throw new Err("item " + num + " gibt es in " + n + " nicht (es hat " + d.a.length + ", gezählt ab 0)"); return num; };
+
+  function expr(t, pos, env) {  // Rechnen wie in der Schule: 2 plus 3 times 4 = 14
+    let left; [left, pos] = term(t, pos, env);
+    while (pos < t.length && (t[pos] === "plus" || t[pos] === "minus") && !has(t[pos], env)) {
+      const [right, nxt] = term(t, pos + 1, env);
+      left = call(t[pos], [left, right]); pos = nxt;
+    }
+    return [left, pos];
+  }
+  function term(t, pos, env) {
+    let left; [left, pos] = atom(t, pos, env);
+    while (pos < t.length && (t[pos] === "times" || t[pos] === "over") && !has(t[pos], env)) {
+      const [right, nxt] = atom(t, pos + 1, env);
+      left = call(t[pos], [left, right]); pos = nxt;
+    }
+    return [left, pos];
+  }
+  function atom(t, pos, env) {
+    const tok = t[pos];
+    if (tok === undefined) throw new Err("in dieser Zeile fehlt etwas");
+    if (tok[0] === '"') return [unquote(tok), pos + 1];
+    if (tok === "fill" && !has(tok, env) && !funcs.has("fill")) {  // fill TEXT: {name} wird ersetzt, {!name} roh
+      const [tpl, p] = expr(t, pos + 1, env);
+      return [str(tpl).replace(/\{(!?)([A-Za-z_][A-Za-z_0-9.]*)\}/g, (m, raw, n) => raw ? str(get(n, env)) : escHtml(str(get(n, env)))), p];
+    }
+    if (/^-?\d+(\.\d+)?$/.test(tok)) return [tok.includes(".") ? new F(parseFloat(tok)) : parseInt(tok, 10), pos + 1];
+    if ((tok === "first" || tok === "last") && t[pos + 1] === "of" && !has(tok, env)) {
+      let l = str(get(t[pos + 2], env)).split("\n"); if (l[l.length - 1] === "") l.pop();
+      return [l.length ? l[tok === "first" ? 0 : l.length - 1] : "", pos + 3];
+    }
+    if (tok === "item" && !has(tok, env)) {
+      const [num, p] = expr(t, pos + 1, env), d = bigdata(t[p + 1], env);
+      return [d.a[index(num, d, t[p + 1])], p + 2];
+    }
+    if (tok === "line" && !has(tok, env)) {  // line N of X (wie albus.py)
+      const [num, p] = expr(t, pos + 1, env), l = str(get(t[p + 1], env)).split("\n");
+      return [num >= 0 && num < l.length - 1 ? l[num] : "", p + 2];
+    }
+    if (tok === "size" && t[pos + 1] === "of" && !has(tok, env)) {
+      const v = get(t[pos + 2], env);
+      let n; if (typeof v === "string") { const l = v.split("\n"); n = l.length - (v.endsWith("\n") ? 1 : 0); } else n = v instanceof BD ? v.a.length : v instanceof Assets ? v.m.size : 0;
+      return [n, pos + 3];
+    }
+    if (has(tok, env)) return [get(tok, env), pos + 1];
+    const n = arity(tok);
+    if (n !== null) {
+      pos++; const args = [];
+      for (let i = 0; i < n; i++) {
+        if (pos >= t.length) break;
+        if (t[pos] === "," || t[pos] === "and") pos++;
+        const [v, p] = atom(t, pos, env); args.push(v); pos = p;
+      }
+      return [call(tok, args), pos];
+    }
+    throw new Err("'" + tok + "' kenne ich nicht");
+  }
+  function call(name, args) {
+    tick();
+    if (!funcs.has(name) && name in NAT) return NAT[name][1](...args);
+    const f = funcs.get(name);
+    if (!f) throw new Err("'" + name + "' kenne ich nicht");
+    args = args.concat(f.params.slice(args.length).filter(p => g.has(p)).map(p => g.get(p)));
+    const env = new Map(f.params.map((p, i) => [p, args[i]])), savedLoops = loops;
+    loops = 0;  // break wirkt nur auf Schleifen der Funktion selbst
+    try { return execBody(f.body, env); } catch (e) { if (e instanceof Cancel) return e.v; throw e; } finally { loops = savedLoops; }
+    return null;
+  }
+  function holds(cond, env) { const [l, p] = expr(cond, 0, env), [r] = expr(cond, p + 1, env); return same(l, r); }
+  function condTrue(cond, env) { return condEval(cond, env)[0]; }
+  function condEval(cond, env) {
+    const [l, pos] = expr(cond, 0, env);
+    for (const op of OPS) if (op.every((w, i) => cond[pos + i] === w)) {
+      const [r, end] = expr(cond, pos + op.length, env); return [relate(l, r) === (OPNAME[op[0]] || "equal"), end];
+    }
+    throw new Err("Vergleich nicht verstanden: " + cond.join(" "));
+  }
+  function doAdd(t, env) {
+    const to = t.indexOf("to"); const [value] = expr(t.slice(1, to), 0, env), target = t[to + 1];
+    if (t.includes("lest")) throw new Err("'lest be' gibt es in der Sandbox nicht");
+    const cur = get(target, env);
+    if (cur instanceof BD) { cur.a.push(value); }
+    else if (typeof cur === "string") put(target, cur + str(value) + "\n", env);
+    else if (nv(cur) !== null && nv(value) !== null) put(target, mk(nv(cur) + nv(value), isF(cur, value)), env);
+    else throw new Err("das kann ich nicht addieren");
+  }
+  function execLine(t, env) {
+    tick();
+    const head = t[0];
+    if (head === "write") {
+      let to = t.lastIndexOf("to"); if (to < 0) to = t.length;
+      let rest = t.slice(1, to);
+      if (rest.includes("lest")) throw new Err("'write ... lest' gibt es in der Sandbox nicht");
+      if (rest[0] === "bigtext") rest = rest.slice(1);
+      const vals = []; let pos = 0;
+      while (pos < rest.length) { const [v, p] = expr(rest, pos, env); vals.push(str(v)); pos = p; if (rest[pos] === "and") pos++; }
+      print(vals.join(" ").replace(/\n+$/, ""));
+    } else if (head === "cancel" || head === "return") throw new Cancel(t.length < 2 ? null : t[1] === "if" ? doIf(t.slice(1), env) : expr(t, 1, env)[0]);
+    else if (head === "save" && t[2] === "as" && t[3] === "copy" && t[4] === "of") throw new Err("'save ... as copy of' gibt es nur im Sandbox-Tab (echtes albus), nicht in den Lektionen");
+    else if (head === "save" && !t.includes("to")) {
+      const v = t.slice(1, -2);
+      put(t[t.length - 1], v[0] === "if" ? doIf(v, env) : expr(v, 0, env)[0], env);
+    } else if (head === "save") {
+      const k = t.indexOf("to"), [value] = expr(t.slice(1, k), 0, env), target = t.slice(k + 1);
+      if (target[0] === "item" && target.includes("of")) {
+        const [num, p] = expr(target, 1, env), d = bigdata(target[p + 1], env);
+        d.a[index(num, d, target[p + 1])] = value;
+      } else if (target[0] === "line" && target.includes("of") && !has("line", env)) {  // save X to line N of TEXT
+        const [num, p] = expr(target, 1, env), name = target[p + 1], lines = str(get(name, env)).split("\n");
+        const count = lines[lines.length - 1] === "" ? lines.length - 1 : lines.length;
+        if (!Number.isInteger(num) || num < 0 || num >= count) throw new Err("line " + num + " gibt es in " + name + " nicht (es hat " + count + ", gezählt ab 0)");
+        lines[num] = str(value); put(name, lines.join("\n"), env);
+      } else if (target[0][0] === '"' || target.slice(-2).join(" ") === "as file") throw new Err("Dateien schreiben geht in der Sandbox nicht");
+      else put(target[0], value, env);
+    } else if (head === "init") {
+      const name = t[2], rest = t.slice(3);
+      if (t[1] === "cursor") throw new Err("cursor gibt es in der Sandbox nicht");
+      if (t[1] === "thing" && rest[0] === "as" && ["list"].includes(rest[1])) throw new Err("init thing X as list with ... gibt es nur im Sandbox-Tab (echtes albus), nicht in den Lektionen");
+      let v = t[1] === "counter" ? 0 : ["thing", "bigdata", "list", "record"].includes(t[1]) ? new BD() : "";
+      if (rest[0] === "as" && rest[1] === "such") v = name;
+      put(name, v, env);
+    } else if (head === "break") {
+      if (!loops) throw new Err("break gehört in eine Schleife (for each / loop until)");
+      throw new Brk();
+    } else if (head === "add") doAdd(t, env);
+    else if (head === "set") doAdd(["add", ...t.slice(3), "to", t[1]], env);
+    else if (STEPS[head] && !funcs.has(head)) { const by = t.length > 2 ? expr(t, 2, env)[0] : 1; put(t[1], call(STEPS[head], [get(t[1], env), by]), env); }
+    else if (head === "get") { put0(t[1], readFolder(str(expr(t, 5, env)[0]))); }
+    else if (head === "exec") {
+      const args = []; let pos = 2;
+      while (pos < t.length) { if (t[pos] === "," || t[pos] === "and") { pos++; continue; } const [v, p] = expr(t, pos, env); args.push(v); pos = p; }
+      call(t[1], args);
+    } else if (head === "if") return doIf(t, env);
+    else if (head === "loop" || head === "on" || head === "prog" && t.includes("with")) throw new Err("'" + head + "' (Endlosschleife/Tasten) gibt es in der Sandbox nicht – nur in echtem albus");
+    else { if (t.length > 2 && ["text", "buffer", "bigtext", "bigdata", "thing", "list", "record"].includes(t[0]) && t[1] === "from") t = t.slice(2); return expr(t, 0, env)[0]; }
+  }
+  function doIf(t, env) {
+    {
+      const segs = []; let cur = [];
+      for (const k of t.slice(1)) { if (k === "lest") { segs.push(cur); cur = []; } else cur.push(k); }
+      segs.push(cur);
+      for (const s of segs) {
+        let hit, action;
+        const k = s.indexOf("do");
+        if (k >= 0) { const cond = s.slice(0, k); action = s.slice(k + 1); hit = (cond.length === 1 && cond[0] === "chaos") || condTrue(cond, env); }
+        else if (s[0] === "chaos") { hit = true; action = s.slice(1); }
+        else { const r = condEval(s, env); hit = r[0]; action = s.slice(r[1]); }
+        if (hit) { if (!action.length) throw new Err("nach dem Vergleich fehlt, was passieren soll"); return execLine(action, env); }
+      }
+    }
+    return null;
+  }
+  const put0 = (n, v) => g.set(n, v);
+  function readFolder(f) {
+    const key = f.replace(/\/+$/, "");
+    if (!(key in VFS)) throw new Err("Ordner '" + f + "' gibt es nicht (in der Sandbox gibt es: " + Object.keys(VFS).join(", ") + ")");
+    return new Assets(new Map(VFS[key].map(n => [n, key + "/" + n])));
+  }
+  function skipBlock(lines, i) { let j = i + 1; while (j < lines.length && lines[j].ind > lines[i].ind) j++; return j; }
+  function step(line, env) {
+    try { return execLine(tokens(line.text), env); }
+    catch (e) { if (e instanceof Err && !e.where) e.where = line.where; throw e; }
+  }
+  function forEach(t, block, env) {
+    const value = expr(t.slice(4).filter(x => x !== ":"), 0, env)[0]; let items;
+    if (typeof value === "string") { items = value.split("\n"); if (items.length && items[items.length - 1] === "") items.pop(); }
+    else if (value instanceof BD) items = [...value.a];
+    else if (value instanceof Assets) items = [...value.m.keys()];
+    else if (typeof value === "number") items = [value];
+    else throw new Err("for each geht über Text, thing oder Sammlung, nicht über '" + str(value) + "'");
+    loops++;
+    try { for (const item of items) { tick(); put(t[2], item, env); execBody(block, env); } }
+    catch (e) { if (!(e instanceof Brk)) throw e; }
+    finally { loops--; }
+  }
+  function forTimes(t, block, env) {
+    let v = null;
+    if (t.slice(1).includes("with")) {  // for N with n: n zählt 0, 1, 2 ...
+      const w = t.indexOf("with");
+      if (w < 2 || w + 1 >= t.length) throw new Err("for braucht 'for N with NAME:'");
+      v = t[w + 1]; t = t.slice(0, w).concat(t.slice(w + 2));
+    }
+    const count = expr(t.slice(1).filter(x => x !== ":"), 0, env)[0];
+    if (typeof count !== "number") throw new Err("for braucht eine Zahl, nicht '" + str(count) + "'");
+    loops++;
+    try { for (let k = 0; k < Math.trunc(count); k++) { tick(); if (v) put(v, k, env); execBody(block, env); } }
+    catch (e) { if (!(e instanceof Brk)) throw e; }
+    finally { loops--; }
+  }
+  function execBody(body, env) {
+    let i = 0, last = null;
+    while (i < body.length) {
+      const t = tokens(body[i].text);
+      if (t[0] === "loop" && (t[1] === "until" || t.includes("with"))) {
+        const j = skipBlock(body, i);
+        let cond;
+        if (t[1] === "until") cond = t.slice(2).filter(x => x !== ":");
+        else {
+          const w = t.indexOf("with");
+          if (w < 2 || w + 1 >= t.length) throw new Err("loop braucht 'loop GRENZE with NAME:'", body[i].where);
+          put(t[w + 1], 0, env);
+          cond = [t[w + 1], "equals", ...t.slice(1, w)];
+        }
+        loops++;
+        try { while (!holds(cond, env)) { tick(); execBody(body.slice(i + 1, j), env); } }
+        catch (e) { if (e instanceof Err && !e.where) e.where = body[i].where; if (!(e instanceof Brk)) throw e; }
+        finally { loops--; }
+        i = j; last = null;
+      } else if (t[0] === "for") {
+        const j = skipBlock(body, i);
+        try { if (t[1] === "each") forEach(t, body.slice(i + 1, j), env); else forTimes(t, body.slice(i + 1, j), env); }
+        catch (e) { if (e instanceof Err && !e.where) e.where = body[i].where; throw e; }
+        i = j; last = null;
+      } else { last = step(body[i], env); i++; }
+    }
+    return last;
+  }
+  function check(lines) {
+    for (const {text, where} of lines) {
+      const t = tokens(text), head = t[0]; let bad = null;
+      if (scan(text)[1] >= 0) bad = "ein Text mit \" wird nie geschlossen";
+      else if (head === "for" && !(t[1] === "each" ? (t[3] === "in" && t.length >= 6 && t[t.length - 1] === ":" && /^[A-Za-z_]/.test(t[2])) : (t.length >= 3 && t[t.length - 1] === ":"))) bad = "for geht nur als 'for each NAME in WERT:' oder 'for ANZAHL:'";
+      else if (head === "break" && t.length > 1) bad = "break steht allein";
+      else if (head === "write" && t.length < 2) bad = "write braucht etwas zum Ausgeben";
+      else if (head === "if") {
+        const segs = []; let cur = [];
+        for (const k of t.slice(1).concat(["lest"])) { if (k === "lest") { segs.push(cur); cur = []; } else cur.push(k); }
+        for (const s of segs) { const k = s.indexOf("do"); if (k < 0) { if (!s.length) bad = "vor der Aktion fehlt die Bedingung"; } else if (k === s.length - 1) bad = "nach 'do' fehlt die Aktion"; else if (k === 0) bad = "vor 'do' fehlt die Bedingung"; }
+      } else if (head === "save" && !(t.includes("to") || (t.length > 3 && t[t.length - 2] === "as"))) bad = "save braucht 'save WERT as NAME' oder 'save WERT to ZIEL'";
+      else if (head === "save" && t.length < 4) bad = "save ist unvollständig";
+      else if (head === "add" && (!t.includes("to") || [1, t.length - 1].includes(t.indexOf("to")))) bad = "add braucht 'add X to Y'";
+      else if (head === "loop" && t[1] === "until" && !t.includes("equals")) bad = "loop until braucht 'equals' (loop until X equals Y:)";
+      else if (["init", "fn", "exec"].includes(head) && t.length < (head === "init" ? 3 : 2)) bad = head + " ist unvollständig";
+      else if (STEPS[head] && !funcs.has(head) && t.length < (["mult", "div"].includes(head) ? 3 : 2)) bad = head + " geht nur als '" + head + " NAME" + (["mult", "div"].includes(head) ? " ZAHL'" : " [ZAHL]'");
+      else if (head === "get" && (t.slice(2, 5).join(" ") !== "as such from" || t.length < 6)) bad = "get geht nur als 'get NAME as such from ORDNER'";
+      if (bad) throw new Err(bad + ": " + text, where);
+    }
+  }
+  let error = null;
+  try {
+    const lines = blockLines(expand(src, new Set(), null));
+    check(lines);
+    for (let i = 0; i < lines.length;) {
+      if (lines[i].text.startsWith("fn ")) {
+        const head = tokens(lines[i].text.slice(3)), params = head[1] === "with" ? head.slice(2).filter(x => ![",", ":", "and"].includes(x)) : [];
+        const j = skipBlock(lines, i); funcs.set(head[0], {params, body: lines.slice(i + 1, j)}); i = j;
+      } else i++;
+    }
+    for (let i = 0; i < lines.length;) {
+      const text = lines[i].text;
+      if (text.startsWith("fn ")) i = skipBlock(lines, i);
+      else if (/^(for|loop until)\b/.test(text)) { const j = skipBlock(lines, i); execBody(lines.slice(i, j), g); i = j; }
+      else if (text.startsWith("prog ")) i++;
+      else { step(lines[i], g); i++; }
+    }
+  } catch (e) {
+    if (e instanceof Quit) { /* Eingabe zu Ende: ruhig beenden, wie albus */ }
+    else if (e instanceof Err) error = "albus: " + (e.where ? e.where + ": " : "") + e.msg;
+    else if (e instanceof Ret) { /* return ausserhalb: ignorieren */ }
+    else error = "albus: " + e.message;
+  }
+  if (partial) out.push(partial);
+  return {out: out.join("\n"), error};
+}
+
+/* ============ Oberfläche ============ */
+const LESSONS = JSON.parse(document.getElementById("lessons").textContent);
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const KW = "for|each|break|fill|fn|with|init|save|from|to|write|bigtext|and|if|do|lest|chaos|loop|until|equals|exec|add|up|down|mult|div|use|get|as|such|set|prog|lt|mt|equal|less|more|than";
+const HL = new RegExp('("[^"]*")|(#.*|//.*)|\\b(' + KW + ')\\b(?![A-Za-z_0-9.])|(?<![A-Za-z_0-9.])(-?\\d+(?:\\.\\d+)?)(?![A-Za-z_0-9.])', "g");
+const hl = code => esc(code).replace(HL.source ? new RegExp(HL.source, "g") : HL, (m, s, c, k, n) =>
+  s ? '<span class="st">' + s + "</span>" : c ? '<span class="co">' + c + "</span>" : k ? '<span class="kw">' + k + "</span>" : n ? '<span class="nu">' + n + "</span>" : m);
+const norm = s => s.replace(/\r/g, "").split("\n").map(l => l.replace(/\s+$/, "")).join("\n").replace(/^\n+|\n+$/g, "");
+const MODES = [["type", "Abschreiben", 1], ["gaps", "Lücken füllen", 2], ["recall", "Aus dem Kopf", 3]];
+const INTERVAL = [0, 0, 10 * 60e3, 24 * 3600e3, 3 * 24 * 3600e3, 7 * 24 * 3600e3]; // je Box (1-5)
+let S = {box: {}, due: {}, streak: 0, last: "", best: 0};
+function load() { try { const v = JSON.parse(localStorage.getItem("albus-sandbox") || "null"); if (v && v.box) S = Object.assign(S, v); } catch (e) {} }
+function save() { try { localStorage.setItem("albus-sandbox", JSON.stringify(S)); } catch (e) {} }
+const boxOf = id => S.box[id] || 0;
+const isDue = id => boxOf(id) === 0 || (S.due[id] || 0) <= Date.now();
+let cur = null, mode = "type";
+
+function bump(id, newBox) {
+  const b = Math.max(1, Math.min(5, newBox));
+  S.box[id] = b; S.due[id] = Date.now() + INTERVAL[b];
+  const today = new Date().toDateString();
+  if (S.last !== today) { const y = new Date(Date.now() - 864e5).toDateString(); S.streak = S.last === y ? S.streak + 1 : 1; S.last = today; }
+  save(); renderList(); renderStats();
+}
+function renderStats() {
+  const due = LESSONS.filter(l => boxOf(l.id) > 0 && isDue(l.id)).length, fresh = LESSONS.filter(l => boxOf(l.id) === 0).length;
+  $("#st-due").textContent = "fällig: " + due + " · neu: " + fresh;
+  $("#st-done").textContent = "gemeistert: " + LESSONS.filter(l => boxOf(l.id) >= 5).length + "/" + LESSONS.length;
+  $("#st-streak").textContent = "Serie: " + S.streak + " Tag" + (S.streak === 1 ? "" : "e");
+}
+function renderList() {
+  $("#list").innerHTML = LESSONS.map((l, i) => '<button class="les' + (cur && cur.id === l.id ? " on" : "") + '" data-id="' + l.id + '">' +
+    (isDue(l.id) ? '<span class="due" title="fällig"></span>' : "") + (i + 1) + ". " + esc(l.title) +
+    '<span class="pips">' + [1, 2, 3, 4, 5].map(k => '<i class="pip' + (boxOf(l.id) >= k ? " f" : "") + '"></i>').join("") + "</span></button>").join("");
+}
+const recMode = id => boxOf(id) <= 1 ? "type" : boxOf(id) === 2 ? "gaps" : "recall";
+function pickNext() {
+  const due = LESSONS.filter(l => isDue(l.id) && boxOf(l.id) > 0).sort((a, b) => boxOf(a.id) - boxOf(b.id));
+  if (due.length) return due[0];
+  const fresh = LESSONS.find(l => boxOf(l.id) === 0);
+  return fresh || LESSONS.slice().sort((a, b) => boxOf(a.id) - boxOf(b.id))[0];
+}
+function rich(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); }
+function gapped(l) {
+  let s = l.solution, out = "", at = 0;
+  const parts = [];
+  for (const g of l.gaps) { const k = s.indexOf(g, at); if (k < 0) continue; parts.push([s.slice(at, k), g]); at = k + g.length; }
+  parts.push([s.slice(at), null]); return parts;
+}
+function showLesson(l, m) {
+  cur = l; mode = m || recMode(l.id); renderList();
+  const b = boxOf(l.id);
+  let h = '<div class="card pop"><h2>' + esc(l.title) + '</h2><div class="boxes" title="Box ' + b + ' von 5">' +
+    [1, 2, 3, 4, 5].map(k => '<i class="bx' + (b >= k ? " f" : "") + '"></i>').join("") + "</div>" +
+    l.text.map(p => "<p>" + rich(p) + "</p>").join("") + '<div class="goal"><b>Aufgabe:</b> ' + rich(l.goal) + "</div>" +
+    '<div class="tabs">' + MODES.map(([k, name]) => '<button class="tab' + (k === mode ? " on" : "") + '" data-mode="' + k + '">' + name +
+      (k === recMode(l.id) ? ' <span class="rec">· jetzt dran</span>' : "") + "</button>").join("") + "</div>";
+  if (mode === "type") h += '<div class="label">So sieht es aus – tippe es ab:</div><div class="code" id="target"></div><div class="label">Dein Code:</div><textarea id="ed" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>';
+  else if (mode === "gaps") h += '<div class="label">Fülle die Lücken:</div><div class="code" id="gapbox"></div>';
+  else h += '<div class="label">Erwartete Ausgabe:</div><div class="code">' + esc(l.expected) + '</div>' + (l.stdin ? '<div class="label">Eingabe (stdin), die dein Programm bekommt:</div><div class="code">' + esc(l.stdin) + "</div>" : "") +
+    '<div class="label">Schreibe das Programm aus dem Kopf:</div><textarea id="ed" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>';
+  h += '<div class="row"><button class="btn" id="check">' + (mode === "type" ? "Ausführen" : "Prüfen") + '</button>' +
+    (mode !== "type" ? '<button class="btn sec" id="peek">Lösung zeigen</button>' : "") + '<button class="btn sec" id="skip">Weiter</button><span class="msg" id="msg"></span></div>' +
+    '<div class="label">Ausgabe:</div><div class="code out" id="out"></div></div>';
+  $("#main").innerHTML = h;
+  if (mode === "type") {
+    const ed = $("#ed"); const paint = () => {
+      const T = l.solution, U = ed.value.replace(/\r/g, ""); let html = "";
+      for (let i = 0; i < T.length; i++) {
+        const c = T[i] === "\n" ? "↵\n" : esc(T[i]);
+        if (i < U.length) html += '<span class="' + (U[i] === T[i] ? "ok" : "bad") + '">' + c + "</span>";
+        else if (i === U.length) html += '<span class="caret dimc">' + c + "</span>"; else html += '<span class="dimc">' + c + "</span>";
+      }
+      $("#target").innerHTML = html;
+    };
+    ed.addEventListener("input", paint); paint(); ed.focus();
+  } else if (mode === "gaps") {
+    const box = $("#gapbox"); let id = 0;
+    box.innerHTML = gapped(l).map(([txt, g]) => hl(txt) + (g ? '<input class="gap" data-a="' + esc(g).replace(/"/g, "&quot;") + '" size="' + Math.max(3, g.length) + '" aria-label="Lücke ' + (++id) + '">' : "")).join("");
+  } else $("#ed").focus();
+  if (mode !== "type") {}
+  const ed = $("#ed"); if (ed) ed.addEventListener("keydown", e => {
+    if (e.key === "Tab") { e.preventDefault(); const s = ed.selectionStart; ed.setRangeText("    ", s, ed.selectionEnd, "end"); ed.dispatchEvent(new Event("input")); }
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $("#check").click(); }
+  });
+  $("#check").onclick = () => doCheck(l); $("#skip").onclick = () => showLesson(pickNext());
+  const pk = $("#peek"); if (pk) pk.onclick = () => peek(l);
+  $("#main").onkeydown = e => { if (e.key === "Enter" && e.target.classList.contains("gap")) $("#check").click(); };
+}
+function result(l, code) {
+  const r = run(code, l.stdin), o = $("#out"); o.textContent = r.error ? (r.out ? r.out + "\n" : "") + r.error : r.out; o.classList.toggle("err", !!r.error);
+  return r;
+}
+function say(ok, t) { const m = $("#msg"); m.textContent = t; m.className = "msg " + (ok ? "ok" : "bad") + " pop"; }
+function doCheck(l) {
+  let code;
+  if (mode === "gaps") {
+    let all = true; code = ""; const parts = gapped(l); const inputs = [...document.querySelectorAll("input.gap")]; let k = 0;
+    for (const [txt, g] of parts) { code += txt; if (g) { const inp = inputs[k++]; const v = inp.value.trim(); code += v; const ok = v === g; inp.className = "gap " + (ok ? "right" : "wrong"); all = all && ok; } }
+    const r = result(l, code);
+    if (all && !r.error && norm(r.out) === norm(l.expected)) { say(true, "Richtig! Box " + Math.max(boxOf(l.id), 3)); bump(l.id, Math.max(boxOf(l.id), 3)); }
+    else say(false, all ? "Die Ausgabe stimmt noch nicht." : "Eine Lücke stimmt noch nicht.");
+    return;
+  }
+  code = $("#ed").value;
+  const r = result(l, code), good = !r.error && norm(r.out) === norm(l.expected);
+  if (mode === "type") {
+    if (norm(code) !== norm(l.solution)) return say(false, good ? "Läuft – aber du sollst es genau abschreiben." : "Noch nicht ganz abgeschrieben (rot = Fehler).");
+    say(true, "Sauber abgeschrieben! Box " + Math.max(boxOf(l.id), 2)); bump(l.id, Math.max(boxOf(l.id), 2));
+  } else if (good) {
+    const nb = Math.min(5, Math.max(boxOf(l.id), 3) + (boxOf(l.id) >= 3 ? 1 : 0)); say(true, "Aus dem Kopf – super! Box " + nb); bump(l.id, nb);
+  } else say(false, r.error ? "Da ist ein Fehler im Programm." : "Die Ausgabe ist anders als erwartet.");
+}
+function peek(l) {
+  bump(l.id, 1);
+  if (mode === "gaps") { document.querySelectorAll("input.gap").forEach(i => { i.value = i.dataset.a; i.className = "gap right"; }); }
+  else { $("#ed").value = l.solution; }
+  say(false, "Lösung gezeigt – die Lektion kommt bald wieder (Box 1).");
+}
+function showPlay() {
+  cur = null; renderList();
+  $("#main").innerHTML = '<div class="card pop"><h2>Freies Spielfeld</h2><p>Probiere alles aus, was du gelernt hast. <code>Strg+Enter</code> führt aus. Nur der Lernteil von albus läuft hier; Tasten, Dateien und der Raycaster gehören ins echte <code>python albus.py</code>.</p>' +
+    '<textarea id="ed" spellcheck="false" style="min-height:220px">save "Welt" as name\nwrite "hello" and name to console\nwrite 2 plus 3 times 4 to console</textarea>' +
+    '<div class="label">Eingabe (eine Zeile pro <code>cinput</code>):</div><textarea id="in" class="small" spellcheck="false"></textarea>' +
+    '<div class="row"><button class="btn" id="go">Ausführen</button></div><div class="label">Ausgabe:</div><div class="code out" id="out"></div></div>';
+  const go = () => { const r = run($("#ed").value, $("#in").value), o = $("#out"); o.textContent = r.error ? (r.out ? r.out + "\n" : "") + r.error : r.out; o.classList.toggle("err", !!r.error); };
+  $("#go").onclick = go;
+  $("#ed").addEventListener("keydown", e => {
+    if (e.key === "Tab") { e.preventDefault(); const ed = e.target; ed.setRangeText("    ", ed.selectionStart, ed.selectionEnd, "end"); }
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(); }
+  });
+}
+$("#list").addEventListener("click", e => { const b = e.target.closest("button.les"); if (b) showLesson(LESSONS.find(l => l.id === b.dataset.id)); });
+$("#main").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t && cur) showLesson(cur, t.dataset.mode); });
+$("#next").onclick = () => showLesson(pickNext());
+$("#play").onclick = showPlay;
+if (typeof module !== "undefined") module.exports = {run};
+load(); renderList(); renderStats();
+if (location.hash === "#play") showPlay(); else showLesson(pickNext());
+</script></body></html>

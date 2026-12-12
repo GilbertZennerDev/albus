@@ -1,0 +1,8 @@
+# Auto fahren: Quadrat-ähnlicher Kurs. Adresse anpassen (WLAN "ip:8080" oder Kabel "COM3").
+use car
+connect "192.168.4.1:8080"
+exec drive_for "F" 1
+exec drive_for "R" 0.4
+exec drive_for "F" 1
+exec stop
+disconnect

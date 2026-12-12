@@ -1,0 +1,32 @@
+#auth: users with email + password (provisional). Needs db_open first, then auth_setup once.
+#   register EMAIL and PASSWORD  ->  "" when it worked, else a short reason
+#   login EMAIL and PASSWORD     ->  "" when it worked, else a short reason (same reason for unknown email and wrong password)
+#   logout, current_user (email or ""), is_logged_in (1 or 0)
+fn auth_setup:
+    sql_run "CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, email TEXT UNIQUE NOT NULL, pw TEXT NOT NULL, role TEXT NOT NULL DEFAULT 'user')" and ""
+fn register with email, password:
+    if email equal to "" cancel "email missing"
+    if password equal to "" cancel "password missing"
+    save sql_rows "SELECT id FROM users WHERE email = ?" and email as same
+    if size of same mt 0 cancel "email taken"
+    init thing v
+    add email to v
+    add password_hash password to v
+    sql_run "INSERT INTO users (email, pw) VALUES (?, ?)" and v
+    ""
+fn login with email, password:
+    save sql_rows "SELECT email, pw FROM users WHERE email = ?" and email as found
+    if size of found equal to 0 cancel "wrong email or password"
+    save "" as stored
+    for each row in found:
+        save field "pw" of row as stored
+    if password_ok password and stored equal to 0 cancel "wrong email or password"
+    session_set "user" and email
+    ""
+fn logout:
+    session_clear
+fn current_user:
+    session_get "user"
+fn is_logged_in:
+    if session_get "user" equal to "" cancel 0
+    1

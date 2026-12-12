@@ -1,0 +1,14 @@
+#fahrenheit451: Hommage an Fahrenheit 451. Das ganze Haus der Buecher brennt. Tasten: w s vor/zurueck, a d drehen, Maus dreht, q Ende
+#Das Raycasting laeuft in reinem albus (lib\raycast.alb). Das Feuer ist die Variable fire (0 = aus, 1 = alles brennt).
+#Assets neu malen: python tools\make_f451_assets.py
+use cube3d
+use raycast
+open_window
+load_textures "examples/fahrenheit451/textures"
+load_sounds "examples/fahrenheit451/sounds"
+load_level "examples/fahrenheit451/level.txt"
+save 80 as view_columns
+save 1 as fire
+write "It was a pleasure to burn." to console
+play sounds.fire_loop.wav
+exec run_game

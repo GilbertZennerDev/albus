@@ -1,0 +1,15 @@
+#thing_copy: eine Kopie mit gezielten Aenderungen, das Original bleibt wie es ist
+init record hero
+save "Anna" to field "name" of hero
+save 10 to field "hp" of hero
+save 3 to field "level" of hero
+
+save boss as copy of hero with:
+    name = "Boss"
+    hp = 200
+
+save twin as copy of hero
+
+write "hero:" and json_of hero to console
+write "boss:" and json_of boss to console
+write "twin:" and json_of twin to console

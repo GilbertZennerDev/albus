@@ -1,0 +1,7 @@
+{
+  "name": "auth",
+  "version": "1.0.0",
+  "description": "Anmelden mit E-Mail und Passwort: register, login, logout, current_user, is_logged_in. Passwörter nur als pbkdf2-Hash in SQLite, Sitzung über session_*",
+  "main": "main.alb",
+  "dependencies": {}
+}

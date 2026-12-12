@@ -1,0 +1,11 @@
+#load_file
+#def
+fn load_file with fname:
+    buffer from load fname
+#use
+fn say_text with text:
+    write text to console
+
+say_text load_file "examples/level.txt"
+save load_file "examples/level.txt" as level
+say_text level

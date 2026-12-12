@@ -1,0 +1,23 @@
+#i18n: texts in several languages (provisional)
+#   i18n_load JSON    JSON looks like {"de": {"hello": "Hallo"}, "en": {"hello": "Hello"}}
+#   language "de"     choose the language (default en)
+#   t "hello"         the text in the chosen language; else the english one; else the key itself
+init thing i18n_table
+init text i18n_lang
+fn i18n_load with text:
+    save json_from text as i18n_table
+fn language with code:
+    save code as i18n_lang
+fn i18n_part with code:
+    save field code of i18n_table as part
+    if part equal to "" cancel json_from "{}"
+    part
+fn t with key:
+    save i18n_part i18n_lang as mine
+    save i18n_part "en" as english
+    save field key of mine as found
+    save field key of english as fallback
+    save found as answer
+    if answer equal to "" save fallback as answer
+    if answer equal to "" save key as answer
+    answer

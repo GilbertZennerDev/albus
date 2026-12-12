@@ -1,0 +1,19 @@
+{
+  "name": "Français",
+  "words": {
+    "programme": "prog", "nouveau": "init", "fonction": "fn", "avec": "with", "exécute": "exec",
+    "boucle": "loop", "jusque": "until", "si": "if", "sinon": "lest", "sinon hasard": "lest chaos",
+    "hasard": "chaos", "écris": "write", "sauve": "save", "enregistre": "save", "comme": "as", "tel": "such",
+    "retourne": "return", "annule": "cancel", "arrête": "break",
+    "pour": "for", "pour chaque": "for each", "dans": "in", "sur": "on", "touche": "key", "faire": "do",
+    "ajoute": "add", "supprime": "delete", "obtiens": "get", "utilise": "use",
+    "teste": "test", "attends": "expect", "augmente": "up", "diminue": "down",
+    "multiplie": "mult", "divise": "div", "et": "and", "vers": "to", "de": "of", "depuis": "from",
+    "console": "console", "texte": "text", "compteur": "counter", "chose": "thing",
+    "est": "is", "est différent de": "is not", "égal": "equal", "égal à": "equal to", "égale": "equals",
+    "plus petit que": "less than", "plus grand que": "more than", "compare": "compare",
+    "fois": "times", "par": "over", "plus": "plus", "moins": "minus",
+    "aléatoire": "random", "nombre": "number", "ligne": "line", "champ": "field",
+    "premier": "first", "dernier": "last", "charge": "load", "saisie": "cinput"
+  }
+}

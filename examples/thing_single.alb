@@ -1,0 +1,9 @@
+#thing_single: ein einzelner Wert ist ein thing mit nur item 0, kein eigener Typ noetig
+init thing price as list with 5
+write value of price to console
+save 7 to item 0 of price
+write item 0 of price to console
+
+init thing kinds as list with text, bigdata, reference
+write size of kinds to console
+write item 2 of kinds to console

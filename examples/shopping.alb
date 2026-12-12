@@ -1,0 +1,9 @@
+#einkaufsliste: Zeilen tippen, ctrl_d loescht die letzte Zeile
+prog shopping with fname:
+    use editor
+    fn remove_last:
+        delete last of total_text
+    on key ctrl_d do remove_last
+	on key ctrl_s do save total_text to fname as file as md
+    exec run
+exec shopping "shop_list"

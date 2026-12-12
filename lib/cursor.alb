@@ -1,0 +1,2 @@
+#cursor: Position (zeile, spalte), startet bei 0,0
+init cursor cursor at 0,0

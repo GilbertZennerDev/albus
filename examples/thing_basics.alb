@@ -1,0 +1,16 @@
+#thing_basics: ein thing ist ein Objekt mit zwei Faechern: items (Liste ab 0) und fields (Namen). Ein einzelner Wert ist item 0
+init thing t
+add "apple" to t
+add "pear" to t
+save "fruit" to field "kind" of t
+write "all items, one per line" to console
+for each n in t:
+    write n to console
+write "first item (item 0)" to console
+write item 0 of t to console
+write "size" to console
+write size of t to console
+write "field kind" to console
+write field "kind" of t to console
+write "everything as json" to console
+write json_of t to console

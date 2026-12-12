@@ -1,0 +1,7 @@
+{
+  "name": "theme-whatsit",
+  "version": "1.0.0",
+  "description": "Das whatsit-Aussehen: warmes Papier, tiefes Petrol, Terrakotta, Serifen-Titel, Dunkelmodus, Handy zuerst",
+  "main": "main.alb",
+  "dependencies": {}
+}

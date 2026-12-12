@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>albus: a language you can read aloud</title>
+<style>
+  :root { --bg:#faf7f2; --ink:#241f1a; --soft:#6b6259; --card:#fff; --line:#e4dccf; --accent:#b4531f; --code:#1f1b17; --codeink:#f3ece0; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17130f; --ink:#f1e9dc; --soft:#a89d8f; --card:#211c17; --line:#383028; --accent:#e8884f; --code:#0e0b08; --codeink:#f3ece0; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 0 16px 80px; }
+  header { padding: 72px 0 36px; }
+  h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.02em; }
+  h1 em { color: var(--accent); font-style: normal; }
+  h2 { font-size: 1.6rem; margin: 56px 0 12px; }
+  p.lead { font-size: 1.2rem; color: var(--soft); max-width: 40em; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .card h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .card p { margin: 0; color: var(--soft); font-size: .97rem; }
+  pre { background: var(--code); color: var(--codeink); border-radius: 12px; padding: 16px 18px; overflow-x: auto; font: 14.5px/1.55 ui-monospace, "Cascadia Code", Consolas, monospace; margin: 0; }
+  .vs { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  .vs h4 { margin: 0 0 8px; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--soft); }
+  table { width:100%; border-collapse: collapse; background: var(--card); border:1px solid var(--line); border-radius: 12px; overflow:hidden; font-size: .95rem; }
+  th, td { text-align:left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--soft); font-weight: 600; font-size: .85rem; }
+  tr:last-child td { border-bottom: 0; }
+  .table-wrap { overflow-x:auto; }
+  code.i { background: var(--card); border:1px solid var(--line); border-radius: 6px; padding: 1px 6px; font-size: .92em; }
+  .honest { border-left: 4px solid var(--accent); background: var(--card); padding: 16px 20px; border-radius: 0 12px 12px 0; }
+  .honest li { margin: 4px 0; }
+  footer { margin-top: 56px; color: var(--soft); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Code that reads like <em>a sentence</em>.</h1>
+  <p class="lead">albus is a small programming language made of plain English words. No brackets, no <code class="i">return</code>, no semicolons. It still gives you functions, a package manager, a database, tests and a web server, in one interpreter.</p>
+</header>
+
+<section>
+  <h2>The same program, side by side</h2>
+  <p>Count up to a limit and print each step.</p>
+  <div class="vs">
+    <div><h4>Python</h4>
+<pre>def count_up(limit):
+    n = 0
+    while n != limit:
+        n += 1
+        print(n)
+
+count_up(3)</pre></div>
+    <div><h4>albus</h4>
+<pre>fn count_up with limit:
+    init counter n
+    loop until n equals limit:
+        up n
+        write n to console
+
+exec count_up 3</pre></div>
+  </div>
+  <p>Math is written the way you say it: <code class="i">2 plus 3 times 4</code> is 14. Conditions too: <code class="i">if n lt 0 "minus" lest chaos "plus"</code>.</p>
+</section>
+
+<section>
+  <h2>What is different</h2>
+  <div class="grid">
+    <div class="card"><h3>No return</h3><p>The last line of a function is its result. <code class="i">cancel X</code> leaves early with a value.</p></div>
+    <div class="card"><h3>No brackets for calls</h3><p>Call with <code class="i">exec greet "Welt"</code> or use a function as a value: <code class="i">write double 21</code>.</p></div>
+    <div class="card"><h3>Words, not symbols</h3><p><code class="i">plus</code>, <code class="i">minus</code>, <code class="i">times</code>, <code class="i">over</code>, <code class="i">lt</code>, <code class="i">mt</code>, <code class="i">equals</code>. Assign with <code class="i">save 10 as n</code>.</p></div>
+    <div class="card"><h3>Errors in plain language</h3><p>Messages give the line number and say which word albus does not know, instead of a Python stack trace.</p></div>
+    <div class="card"><h3>Tests are built in</h3><p><code class="i">albus.py --test file.alb</code> runs a file as a test. The repository has 239 automated cases.</p></div>
+    <div class="card"><h3>Packages like NPM</h3><p><code class="i">pwsh albus.ps1 pkg add ui auth</code>, an <code class="i">albus.json</code>, a lock file with sha256 checksums, version ranges (<code class="i">^</code>, <code class="i">~</code>).</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>A web app with no HTML in it</h2>
+  <p>With the <code class="i">ui</code> package, a page is a few calls. Forms fill your function's parameters by name. Text from users is escaped for you.</p>
+<pre>use ui
+init text saved
+fn home:
+    app "sights"
+    card "Colosseum" and "Rome"
+    form "/save" and "text" and "a place" and "save"
+    items saved
+    done
+fn save_place with text:
+    add text to saved
+    redirect "/"
+on path "/" do home
+on path "/save" do save_place
+serve 8080</pre>
+  <p>There is also a SQLite database (<code class="i">db_open</code>, <code class="i">sql_run</code> with <code class="i">?</code> placeholders), password hashing (<code class="i">password_hash</code>, pbkdf2 with salt) and a login package. The example <code class="i">examples\notes_web.alb</code> is an app with sign-up, login and private notes per user.</p>
+</section>
+
+<section>
+  <h2>Coming from another language</h2>
+  <div class="table-wrap"><table>
+    <tr><th>You know</th><th>In albus</th></tr>
+    <tr><td><code>x = 5</code></td><td><code>save 5 as x</code></td></tr>
+    <tr><td><code>x += 1</code></td><td><code>up x</code> (or <code>up x 5</code>)</td></tr>
+    <tr><td><code>def f(a, b): ...</code></td><td><code>fn f with a and b:</code></td></tr>
+    <tr><td><code>return v</code></td><td>last line, or <code>cancel v</code></td></tr>
+    <tr><td><code>f(a, b)</code></td><td><code>f a and b</code></td></tr>
+    <tr><td><code>if a &lt; b: x() else: y()</code></td><td><code>if a lt b x lest chaos y</code></td></tr>
+    <tr><td><code>while n != 3:</code></td><td><code>loop until n equals 3:</code></td></tr>
+    <tr><td><code>input()</code></td><td><code>cinput</code></td></tr>
+    <tr><td><code>import lib</code> / <code>npm install</code></td><td><code>use lib</code> / <code>pwsh albus.ps1 pkg add lib</code></td></tr>
+    <tr><td><code>subprocess.run(cmd)</code></td><td><code>run_command "cmd"</code> (captures output) or <code>run_live "cmd"</code> (keyboard and screen)</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <h2>It is already useful: two tools written in albus</h2>
+  <div class="grid">
+    <div class="card"><h3>A small Bash clone</h3><p><code class="i">examples\shell.alb</code>: <code class="i">cd</code>, <code class="i">pwd</code>, <code class="i">echo</code>, <code class="i">help</code>, <code class="i">exit</code>, and every other program runs with a real keyboard and screen. About 30 lines.</p></div>
+    <div class="card"><h3>A PolyShell core</h3><p><code class="i">examples\polyshell.alb</code> translates Bash into PowerShell with a rule table (<code class="i">examples\polyshell.rules</code>), shows the translation, and runs it. Pipes and <code class="i">&amp;&amp;</code> work. Type <code class="i">dry LINE</code> to only see the translation. Its results match 17 cases of the C++ PolyShell.</p></div>
+  </div>
+<pre>polyshell> cat a.txt | grep foo | wc -l
+  -> Get-Content "a.txt" | Select-String -Pattern "foo" -CaseSensitive
+     | Measure-Object -Line | Select-Object -ExpandProperty Lines</pre>
+</section>
+
+<section>
+  <h2>Where it stands, honestly</h2>
+  <div class="honest"><ul>
+    <li>albus is an interpreter written in Python. It is meant for learning, small tools and small web apps, not for speed.</li>
+    <li>Everything is marked <em>provisional</em> until the author fixes it. Names can still change.</li>
+    <li>There are no namespaces yet: all names are global, so large packages can collide. Prefix rules (<code>ui_</code>, <code>auth_</code>) are the plan.</li>
+    <li>Missing for big web apps: roles, tables and modals, live updates in the browser, mail, payments, maps, uploads, a network registry.</li>
+    <li>The PolyShell port covers a core of common commands, not the 14,000 lines of the C++ version (no <code>explain</code>, no redirects, no phrases).</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Try it</h2>
+<pre>python albus.py examples/shell.alb
+python albus.py examples/polyshell.alb
+pwsh albus.ps1 new myapp      # a web app with ui, auth and i18n
+pwsh tests\run-tests.ps1      # 239 cases</pre>
+  <footer>Folder: C:\Dev\coding-langs\albus. Guide with an example for every word: SPRACHFUEHRER.md.</footer>
+</section>
+</main>
+</body>
+</html>

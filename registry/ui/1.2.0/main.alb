@@ -1,0 +1,66 @@
+#ui: build a page from parts, no HTML in the program (provisional)
+#   app "title"  ->  heading / para / card / tag / link / form / items  ->  done (the finished page)
+#Texts are made safe by fill; texts that came from param are not made safe twice.
+use theme-whatsit
+init text ui_title
+init text ui_page
+fn app with title:
+    save title as ui_title
+    save "" as ui_page
+fn heading with text:
+    add fill """<h2>{text}</h2>""" to ui_page
+fn para with text:
+    add fill """<p class='muted'>{text}</p>""" to ui_page
+fn card with title, sub:
+    add fill """<div class='card'><h3>{title}</h3><p class='muted'>{sub}</p></div>""" to ui_page
+init text ui_t2
+init text ui_s2
+init text ui_t3
+init text ui_s3
+init text ui_t4
+init text ui_s4
+init text ui_t5
+init text ui_s5
+init text ui_t6
+init text ui_s6
+fn cards with ui_t1, ui_s1, ui_t2, ui_s2, ui_t3, ui_s3, ui_t4, ui_s4, ui_t5, ui_s5, ui_t6, ui_s6:
+    card ui_t1 and ui_s1
+    if ui_t2 equal to "" cancel ""
+    card ui_t2 and ui_s2
+    if ui_t3 equal to "" cancel ""
+    card ui_t3 and ui_s3
+    if ui_t4 equal to "" cancel ""
+    card ui_t4 and ui_s4
+    if ui_t5 equal to "" cancel ""
+    card ui_t5 and ui_s5
+    if ui_t6 equal to "" cancel ""
+    card ui_t6 and ui_s6
+fn tag with text:
+    add fill """<span class='tag'>{text}</span>""" to ui_page
+fn link with text, path:
+    save own_path path as target
+    add fill """<p><a class='button ghost' href='{target}'>{text}</a></p>""" to ui_page
+fn form with path, name, hint, label:
+    save own_path path as target
+    add fill """<form method='post' action='{target}'><input name='{name}' placeholder='{hint}' aria-label='{hint}'> <button>{label}</button></form>""" to ui_page
+fn form_start with path:
+    save own_path path as target
+    add fill """<form method='post' action='{target}'>""" to ui_page
+fn input with name, hint:
+    add fill """<p><input name='{name}' placeholder='{hint}' aria-label='{hint}'></p>""" to ui_page
+fn secret with name, hint:
+    add fill """<p><input type='password' name='{name}' placeholder='{hint}' aria-label='{hint}' autocomplete='current-password'></p>""" to ui_page
+fn submit with label:
+    add fill """<p><button>{label}</button></p>""" to ui_page
+fn form_end:
+    add """</form>""" to ui_page
+fn note with text:
+    if text equal to "" cancel ""
+    add fill """<p class='tag'>{text}</p>""" to ui_page
+fn items with lines:
+    add """<ul class='list'>""" to ui_page
+    for each line in lines:
+        add fill """<li class='card'>{line}</li>""" to ui_page
+    add """</ul>""" to ui_page
+fn done:
+    fill """<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'><meta name='color-scheme' content='light dark'><title>{ui_title}</title><style>{!theme_css}</style></head><body><header class='bar'><a class='brand' href='/'>{ui_title}</a></header><main>{!ui_page}</main></body></html>"""

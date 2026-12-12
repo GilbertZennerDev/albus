@@ -1,0 +1,148 @@
+#raycast [vorlaeufig]: das Raycasting (DDA) in reinem albus. Ersetzt das eingebaute show_view.
+#Pro Spalte wird ein Strahl durch die Karte geschickt, Kachel fuer Kachel, bis er eine Wand trifft.
+#Aus dem Abstand wird die Wandhoehe, aus der Trefferstelle die Textur-Spalte. Gezeichnet wird mit
+#start_frame, draw_column und show_frame, Karte lesen mit cell X and Y (0 = frei, sonst Wandart).
+#Mehr Spalten = schaerfer, aber langsamer: save 160 (nach use raycast). as view_columns
+save 160 as view_columns
+#Gemeinsame Variablen (in albus sind neue Variablen in einer fn lokal, nur vorhandene werden geteilt)
+init counter col
+init counter dir_x
+init counter dir_y
+init counter plane_x
+init counter plane_y
+init counter pos_x
+init counter pos_y
+init counter ray_x
+init counter ray_y
+init counter map_x
+init counter map_y
+init counter delta_x
+init counter delta_y
+init counter side_x
+init counter side_y
+init counter step_x
+init counter step_y
+init counter side
+init counter kind
+init counter found
+init counter dist
+init counter wall_hit
+
+fn show_view:
+    start_frame
+    exec set_camera
+    save 0 as col
+    loop until col equals view_columns:
+        exec cast_column
+        up col
+    show_frame
+
+#Blickrichtung und Kamera-Ebene (Sichtfeld ca. 66 Grad), einmal pro Bild
+fn set_camera:
+    save cos player_angle as dir_x
+    save sin player_angle as dir_y
+    save times -0.66 and dir_y as plane_x
+    save times 0.66 and dir_x as plane_y
+    save player_x as pos_x
+    save player_y as pos_y
+
+#Ein Strahl: Richtung, Startkachel, Schrittweiten, Suchlauf, Abstand, Textur-Stelle
+fn cast_column:
+    exec ray_direction
+    exec ray_steps
+    exec ray_walk
+    exec ray_result
+    draw_column col and dist and side and kind and wall_hit
+
+fn ray_direction:
+    save times 2 and col as t
+    save over t and view_columns as t
+    save minus t and 1 as camx
+    save times plane_x and camx as t
+    save plus dir_x and t as ray_x
+    save times plane_y and camx as t
+    save plus dir_y and t as ray_y
+    if ray_x equal 0 save 0.000001 as ray_x
+    if ray_y equal 0 save 0.000001 as ray_y
+    save floor pos_x as map_x
+    save floor pos_y as map_y
+
+#delta = Strecke des Strahls von einer Kachelkante zur naechsten; side = Strecke bis zur ersten Kante
+fn ray_steps:
+    save ray_x as abs_x
+    save ray_y as abs_y
+    if ray_x lt 0 save times ray_x and -1 as abs_x
+    if ray_y lt 0 save times ray_y and -1 as abs_y
+    save over 1 and abs_x as delta_x
+    save over 1 and abs_y as delta_y
+    if ray_x lt 0 exec go_left lest chaos exec go_right
+    if ray_y lt 0 exec go_up lest chaos exec go_down
+
+fn go_right:
+    save 1 as step_x
+    save plus map_x and 1 as t
+    save minus t and pos_x as t
+    save times t and delta_x as side_x
+
+fn go_left:
+    save -1 as step_x
+    save minus pos_x and map_x as t
+    save times t and delta_x as side_x
+
+fn go_down:
+    save 1 as step_y
+    save plus map_y and 1 as t
+    save minus t and pos_y as t
+    save times t and delta_y as side_y
+
+fn go_up:
+    save -1 as step_y
+    save minus pos_y and map_y as t
+    save times t and delta_y as side_y
+
+#DDA: immer zur naechsten Kante gehen (x oder y, je nachdem welche naeher ist), bis die Kachel eine Wand ist
+fn ray_walk:
+    save 0 as found
+    loop until found equals 1:
+        exec ray_step
+
+fn ray_step:
+    if side_x lt side_y exec step_in_x lest chaos exec step_in_y
+    save cell map_x and map_y as kind
+    if kind mt 0 save 1 as found
+
+fn step_in_x:
+    save plus side_x and delta_x as side_x
+    save plus map_x and step_x as map_x
+    save 0 as side
+
+fn step_in_y:
+    save plus side_y and delta_y as side_y
+    save plus map_y and step_y as map_y
+    save 1 as side
+
+#Senkrechter Abstand (kein Fischauge) und wo genau die Wand getroffen wurde (0..1 fuer die Textur)
+fn ray_result:
+    if side equal 0 exec result_x lest chaos exec result_y
+
+fn result_x:
+    save minus side_x and delta_x as dist
+    save times dist and ray_y as t
+    save plus pos_y and t as wall_hit
+    exec fraction
+    if ray_x mt 0 exec mirror
+
+fn result_y:
+    save minus side_y and delta_y as dist
+    save times dist and ray_x as t
+    save plus pos_x and t as wall_hit
+    exec fraction
+    if ray_y lt 0 exec mirror
+
+fn fraction:
+    save floor wall_hit as t
+    save minus wall_hit and t as wall_hit
+
+#damit die Textur nicht spiegelverkehrt ist
+fn mirror:
+    save minus 1 and wall_hit as wall_hit

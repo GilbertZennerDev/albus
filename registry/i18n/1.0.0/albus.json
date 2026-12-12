@@ -1,0 +1,7 @@
+{
+  "name": "i18n",
+  "version": "1.0.0",
+  "description": "Mehrere Sprachen: i18n_load, language, t. Fehlt ein Text, gilt zuerst en, dann der Schlüssel selbst",
+  "main": "main.alb",
+  "dependencies": {}
+}

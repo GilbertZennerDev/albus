@@ -1,0 +1,8 @@
+use yesno //Texte und handleConfirm kommen aus lib\yesno.alb
+
+fn yes_no:
+	write YesNo to console
+	save cinput to buffer
+	handleConfirm buffer
+
+exec yes_no

@@ -1,0 +1,5 @@
+#hello_web: die kleinste Webseite (provisional)
+fn home with name:
+    webpage "hello" and join "<h1>hello " and join name and "</h1>"
+on path "/" do home
+serve 8080

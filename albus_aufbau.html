@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>So funktioniert albus.py</title>
+<style>
+:root{--bg:#faf8f4;--fg:#2a2622;--dim:#7a7068;--card:#fff;--line:#d9d2c8;--acc:#6b4e9b;--a2:#3e7d4f;--a3:#b7791f;--code:#f1ece4}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1b19;--fg:#ece6dd;--dim:#9a9086;--card:#272422;--line:#3d3834;--acc:#b79be0;--a2:#6fbf86;--a3:#e3a94f;--code:#2f2b28}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,sans-serif;padding:16px}
+main{max-width:860px;margin:0 auto}
+h1{margin:.3em 0 .1em}h2{margin:1.8em 0 .3em;border-bottom:1px solid var(--line);padding-bottom:.2em}
+h3{margin:1.2em 0 .2em}
+.sub{color:var(--dim)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:12px 0;overflow-x:auto}
+.like{border-left:5px solid var(--a3);background:var(--card);padding:8px 14px;margin:12px 0;border-radius:0 8px 8px 0}
+.like b{color:var(--a3)}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+code{background:var(--code);padding:1px 5px;border-radius:4px}
+pre{background:var(--code);padding:10px 14px;border-radius:8px;overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+svg{display:block;max-width:100%;height:auto}
+svg text{fill:var(--fg);font:14px system-ui,sans-serif}
+svg .box{fill:var(--card);stroke:var(--acc);stroke-width:2}
+svg .box2{fill:var(--card);stroke:var(--a2);stroke-width:2}
+svg .box3{fill:var(--card);stroke:var(--a3);stroke-width:2}
+svg .arrow{stroke:var(--dim);stroke-width:2;fill:none}
+svg .small{font-size:12px;fill:var(--dim)}
+.step{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+.num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-weight:700}
+nav a{color:var(--acc);margin-right:12px}
+</style></head><body><main>
+
+<h1>So funktioniert <code>albus.py</code></h1>
+<p class="sub">Der Interpreter der Sprache albus: 2304 Zeilen Python, eine Datei. Stand 2026-12-12.</p>
+<nav><a href="#kurz">Kurz gesagt</a><a href="#weg">Der Weg einer Zeile</a><a href="#vorher">Vor dem Start</a><a href="#lauf">Beim Laufen</a><a href="#dinge">Die Dinge</a><a href="#karte">Karte der Datei</a><a href="#beispiel">Beispiel</a></nav>
+
+<h2 id="kurz">Kurz gesagt</h2>
+<div class="like"><b>Wie ein Koch mit einem Rezeptbuch:</b> Du schreibst ein Rezept (<code>datei.alb</code>). <code>albus.py</code> liest es Zeile für Zeile, prüft erst, ob alles Sinn ergibt, und kocht dann Schritt für Schritt.</div>
+<p>Wichtig: albus.py ist ein <b>Interpreter</b>. Er macht <b>keinen</b> Syntaxbaum und keinen Bytecode. Er arbeitet direkt mit <b>Wörtern</b>. Jede Zeile wird in Wörter zerlegt, und dann entscheidet das erste Wort, was passiert (<code>write</code>, <code>save</code>, <code>if</code> ...). Das passt zu albus: Es liest sich wie Englisch.</p>
+
+<h2 id="weg">Der Weg einer Zeile</h2>
+<svg viewBox="0 0 820 300" role="img" aria-label="Pipeline von der Datei bis zur Ausführung">
+  <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9a9086"/></marker></defs>
+  <rect class="box" x="10" y="20" width="120" height="60" rx="8"/><text x="70" y="46" text-anchor="middle">datei.alb</text><text class="small" x="70" y="64" text-anchor="middle">dein Rezept</text>
+  <rect class="box" x="170" y="20" width="130" height="60" rx="8"/><text x="235" y="46" text-anchor="middle">expand</text><text class="small" x="235" y="64" text-anchor="middle">use einsetzen</text>
+  <rect class="box" x="340" y="20" width="140" height="60" rx="8"/><text x="410" y="46" text-anchor="middle">block_lines</text><text class="small" x="410" y="64" text-anchor="middle">Zeilen säubern</text>
+  <rect class="box2" x="520" y="20" width="130" height="60" rx="8"/><text x="585" y="46" text-anchor="middle">check</text><text class="small" x="585" y="64" text-anchor="middle">Formen prüfen</text>
+  <rect class="box2" x="690" y="20" width="120" height="60" rx="8"/><text x="750" y="46" text-anchor="middle">collect</text><text class="small" x="750" y="64" text-anchor="middle">fn einsammeln</text>
+  <path class="arrow" d="M130 50 H168" marker-end="url(#ar)"/><path class="arrow" d="M300 50 H338" marker-end="url(#ar)"/><path class="arrow" d="M480 50 H518" marker-end="url(#ar)"/><path class="arrow" d="M650 50 H688" marker-end="url(#ar)"/>
+  <text x="10" y="125" font-weight="700">Alles bis hierher heißt prepare(). Es läuft, bevor irgendetwas passiert.</text>
+  <path class="arrow" d="M750 80 V140 H410 V165" marker-end="url(#ar)"/>
+  <rect class="box2" x="300" y="170" width="220" height="50" rx="8"/><text x="410" y="193" text-anchor="middle">check_names</text><text class="small" x="410" y="210" text-anchor="middle">Tippfehler: "Meintest du ...?"</text>
+  <path class="arrow" d="M410 220 V245" marker-end="url(#ar)"/>
+  <rect class="box3" x="250" y="250" width="320" height="44" rx="8"/><text x="410" y="270" text-anchor="middle">exec_top, exec_body, step, exec_line</text><text class="small" x="410" y="286" text-anchor="middle">jetzt wird wirklich ausgeführt (run)</text>
+</svg>
+<div class="like"><b>Wie beim Einkaufen:</b> Erst Einkaufszettel lesen und prüfen (prepare), dann erst losgehen (run). So kommt ein Tippfehler in Zeile 80 schon <i>vor</i> dem Start heraus und nicht erst mittendrin.</div>
+
+<h2 id="vorher">Vor dem Start (prepare)</h2>
+
+<div class="step"><div class="num">1</div><div><h3>expand: <code>use</code> einsetzen</h3>
+<p>Steht <code>use NAME</code> im Programm, wird die Zeile durch den Inhalt der Bibliothek ersetzt. Jede Datei kommt nur <b>einmal</b> hinein (Merkliste <code>seen</code>). <code>find_package</code> sucht in dieser Reihenfolge:</p>
+<ol><li><code>albus_packages\NAME</code> ab dem Programmordner nach oben</li><li>das globale Paketverzeichnis <code>~\.albus\packages</code></li><li><code>lib\NAME.alb</code> (die eingebaute Bibliothek)</li></ol>
+<p>Jede Zeile bekommt dabei ihren <b>Ort</b> mit (<code>Zeile 3 in lib\x.alb</code>). Darum zeigen Fehlermeldungen später genau auf die richtige Stelle.</p>
+<p>Auch hier: <code>#lang de</code> in der ersten Zeile übersetzt deutsche Wörter erst ins Englische (<code>lang.py</code>). Der Kern bleibt immer englisch.</p></div></div>
+
+<div class="step"><div class="num">2</div><div><h3>block_lines: Zeilen säubern</h3>
+<p>Kommentare (<code>#</code> und <code>//</code>) und Leerzeilen fliegen raus. Für jede Zeile merkt sich albus die <b>Einrückung</b>. Daran erkennt es später, wo ein Block endet (wie in Python). Dazu:</p>
+<ul><li><code>fn f: for 3 with n: write n</code> in einer Zeile wird in drei Zeilen zerlegt.</li><li><code>A then B</code> werden zwei Befehle.</li><li>Texte mit drei Anführungszeichen (<code>"""</code>) sind <i>eine</i> Zeile mit echten Zeilenumbrüchen (<code>logical_lines</code>).</li></ul></div></div>
+
+<div class="step"><div class="num">3</div><div><h3>check: ist jede Zeile gebaut wie erlaubt?</h3>
+<p>Eine lange Liste kleiner Regeln, nach dem ersten Wort sortiert. Zum Beispiel:</p>
+<pre>for  -> nur "for each X in Y:" oder "for N:"
+test -> nur   test "Name":
+expect darf nur in einem test-Block stehen
+add  -> braucht "add X to Y"</pre>
+<p>Stimmt eine Regel nicht, kommt sofort ein <code>AlbusError</code> mit der Zeilenangabe. <b>Nichts wurde dann ausgeführt.</b></p></div></div>
+
+<div class="step"><div class="num">4</div><div><h3>collect: Funktionen einsammeln</h3>
+<p>Jeder <code>fn</code>-Block wird in <code>self.funcs</code> abgelegt: <code>name -> (Parameter, Zeilen des Körpers)</code>. Der Körper wird <b>nicht</b> ausgeführt, nur gemerkt. Auch Standardwerte (<code>fn f with a "text"</code>) und <code>ref</code>-Parameter werden hier erkannt.</p>
+<div class="like"><b>Wie ein Telefonbuch:</b> Erst alle Namen eintragen, dann anrufen. So darf eine Funktion eine andere aufrufen, die erst weiter unten im Text steht.</div></div></div>
+
+<div class="step"><div class="num">5</div><div><h3>check_names: Tippfehler finden</h3>
+<p>Beginnt eine Zeile mit einem unbekannten Wort, das fast so heißt wie ein bekanntes (mit <code>difflib</code>, Ähnlichkeit ab 0,75), kommt: <i>"'wirte' kenne ich nicht. Meintest du 'write'?"</i> Absichtlich vorsichtig: ohne ähnlichen Namen wird nichts gemeldet.</p></div></div>
+
+<h2 id="lauf">Beim Laufen (run)</h2>
+<svg viewBox="0 0 820 250" role="img" aria-label="Aufrufkette beim Ausführen">
+  <rect class="box3" x="10" y="20" width="150" height="50" rx="8"/><text x="85" y="42" text-anchor="middle">exec_top</text><text class="small" x="85" y="58" text-anchor="middle">Hauptteil, flach</text>
+  <rect class="box3" x="200" y="20" width="150" height="50" rx="8"/><text x="275" y="42" text-anchor="middle">step</text><text class="small" x="275" y="58" text-anchor="middle">eine Zeile + Fehler</text>
+  <rect class="box3" x="390" y="20" width="150" height="50" rx="8"/><text x="465" y="42" text-anchor="middle">exec_line</text><text class="small" x="465" y="58" text-anchor="middle">1. Wort entscheidet</text>
+  <rect class="box3" x="580" y="20" width="230" height="50" rx="8"/><text x="695" y="42" text-anchor="middle">expr, term, atom</text><text class="small" x="695" y="58" text-anchor="middle">Werte ausrechnen</text>
+  <path class="arrow" d="M160 45 H198" marker-end="url(#ar)"/><path class="arrow" d="M350 45 H388" marker-end="url(#ar)"/><path class="arrow" d="M540 45 H578" marker-end="url(#ar)"/>
+  <rect class="box" x="580" y="130" width="230" height="50" rx="8"/><text x="695" y="152" text-anchor="middle">call</text><text class="small" x="695" y="168" text-anchor="middle">Funktion oder eingebautes Wort</text>
+  <path class="arrow" d="M695 70 V128" marker-end="url(#ar)"/>
+  <rect class="box" x="390" y="195" width="150" height="46" rx="8"/><text x="465" y="215" text-anchor="middle">exec_body</text><text class="small" x="465" y="231" text-anchor="middle">Körper der Funktion</text>
+  <path class="arrow" d="M580 170 L542 205" marker-end="url(#ar)"/>
+  <path class="arrow" d="M390 218 C300 218 275 150 275 74" marker-end="url(#ar)"/>
+  <text class="small" x="12" y="225">Das ist ein Kreis: step -> exec_line -> call -> exec_body -> step ...</text>
+</svg>
+
+<h3>exec_top und exec_body: die Schleife über die Zeilen</h3>
+<p>Beide laufen einfach die Zeilen von oben nach unten durch. <code>fn</code>- und <code>test</code>-Blöcke werden übersprungen (<code>skip_block</code>: alles, was tiefer eingerückt ist). Schleifen (<code>for</code>, <code>loop until</code>, <code>loop N with n</code>) holen sich ihren eingerückten Block und führen ihn immer wieder aus. <code>break</code> ist eine Python-Exception, die die Schleife fängt.</p>
+<p><b>Das Ergebnis einer Funktion ist der Wert ihrer letzten Zeile.</b> <code>exec_body</code> merkt sich dafür immer den Wert der letzten Zeile (<code>last</code>). <code>return</code>/<code>cancel</code> springt früher raus: Es wirft <code>Cancel(wert)</code>, und <code>call</code> fängt es.</p>
+
+<h3>step: der Fehler-Übersetzer</h3>
+<p>Jede Zeile läuft durch <code>step</code>. Es versteht auch <code>x3</code> am Zeilenende (dreimal ausführen). Vor allem fängt es Python-Fehler (<code>KeyError</code>, <code>IndexError</code>, <code>FileNotFoundError</code> ...) und macht daraus eine freundliche albus-Meldung <b>mit Zeilennummer</b>. Du siehst nie einen Python-Traceback.</p>
+
+<h3>exec_line: das erste Wort entscheidet</h3>
+<p>Das ist das Herz. Eine lange Kette <code>if head == ...</code>:</p>
+<table>
+<tr><th>Zeile beginnt mit</th><th>Was passiert</th></tr>
+<tr><td><code>NAME = ...</code></td><td>rechnet den Ausdruck aus und speichert (<code>put</code>)</td></tr>
+<tr><td><code>write</code></td><td>rechnet die Werte aus, <code>print</code> (im Terminal-Editor: neu zeichnen)</td></tr>
+<tr><td><code>save X as N</code> / <code>save X to Z</code></td><td>Variable setzen, oder Datei schreiben, oder <code>item/field/line N of ...</code> ändern</td></tr>
+<tr><td><code>init</code></td><td>Variable anlegen (<code>do_init</code>)</td></tr>
+<tr><td><code>add X to Y</code></td><td>an Liste, Text oder Zahl anhängen (<code>do_add</code>)</td></tr>
+<tr><td><code>if</code></td><td><code>do_if</code>: Zweige durch <code>lest</code> getrennt, der erste passende läuft</td></tr>
+<tr><td><code>exec F ...</code></td><td>Argumente lesen, dann <code>call</code></td></tr>
+<tr><td><code>loop A and B</code></td><td>ruft A, B endlos, bis jemand <code>exit</code> ruft</td></tr>
+<tr><td><code>on path / on key</code></td><td>merkt eine Webseite oder Taste für später</td></tr>
+<tr><td><code>cancel / return / break / expect</code></td><td>Exception bzw. Test-Vergleich</td></tr>
+<tr><td>alles andere</td><td>ist ein <b>Ausdruck</b>, also ein Aufruf ohne Klammern wie <code>say_text "bla"</code></td></tr>
+</table>
+
+<h3>expr, term, atom: Rechnen wie in der Schule</h3>
+<p>Drei Stufen, wie ein Dreierteam:</p>
+<ul>
+<li><code>expr</code> macht <code>plus</code> und <code>minus</code></li>
+<li><code>term</code> macht <code>times</code> und <code>over</code> (die binden stärker)</li>
+<li><code>atom</code> liest ein einzelnes Ding: einen Text, eine Zahl, eine Variable, <code>item N of X</code>, <code>size of X</code> ... oder einen <b>Funktionsaufruf</b></li>
+</ul>
+<p>Darum ist <code>2 plus 3 times 4</code> gleich 14.</p>
+<div class="like"><b>Aufrufe ohne Klammern:</b> <code>atom</code> weiß, wie viele Argumente ein Wort braucht (<code>arity</code>). Sieht es <code>double</code> (1 Argument), schnappt es sich das nächste Ding. Deshalb geht <code>say_text load_file "level.txt"</code> verschachtelt. Fehlt ein Argument, nimmt <code>call</code> eine <b>Variable mit gleichem Namen</b> (implizit).</div>
+
+<h3>call: Funktion ausführen</h3>
+<ol>
+<li>Eingebaute Wörter zuerst (<code>load</code>, <code>cinput</code>, <code>exit</code>, <code>random</code> ...), außer du hast selbst eine Funktion mit diesem Namen.</li>
+<li>Dann <code>self.native</code>: eine Tabelle <code>Name -> (Anzahl Argumente, Python-Funktion)</code> mit 80 Wörtern (<code>plus</code>, <code>sqrt</code>, <code>upper</code>, <code>fetch</code>, <code>db_open</code> ...).</li>
+<li>Sonst deine eigene <code>fn</code>: neue Umgebung <code>env = dict(zip(params, args))</code>, dann <code>exec_body</code>.</li>
+</ol>
+<div class="like"><b>Wie ein Zimmer pro Funktion:</b> Jeder Aufruf bekommt sein eigenes kleines Zimmer (<code>env</code>) mit seinen Variablen. Draußen im Flur stehen die globalen (<code>self.g</code>). <code>get</code> schaut erst ins Zimmer, dann in den Flur.</div>
+
+<h2 id="dinge">Die Dinge im Speicher</h2>
+<table>
+<tr><th>Klasse</th><th>Wofür</th></tr>
+<tr><td><code>Thing(list)</code></td><td>Liste und Record in einem: hat Items (ab 0) <b>und</b> Fächer (<code>fields</code>)</td></tr>
+<tr><td><code>Such(str)</code></td><td><code>as such</code>: der Wert ist sein eigener Name (<code>adam_brown</code>), mit Schreibweisen wie <code>name: "Adam Brown"</code></td></tr>
+<tr><td><code>Safe(str)</code></td><td>Text, der schon HTML-sicher ist. <code>fill</code> setzt <code>{name}</code> sonst HTML-sicher ein</td></tr>
+<tr><td><code>Ref</code></td><td>Verweis auf die echte Variable (<code>ref</code>-Parameter, wie <code>&amp;</code> in C++)</td></tr>
+<tr><td><code>Assets</code>, <code>World</code></td><td>Dateisammlung bzw. Level für das 3D-Spiel (Raycasting, <code>cubewin.py</code>)</td></tr>
+<tr><td><code>AlbusError</code></td><td>Fehler <i>im albus-Programm</i> (nicht im Interpreter), mit Zeile</td></tr>
+<tr><td><code>Cancel</code>, <code>Break</code>, <code>Quit</code></td><td>Exceptions, die nur zur Steuerung dienen (Funktion verlassen, Schleife beenden, Programm beenden)</td></tr>
+</table>
+<p><b>Typen bleiben stabil:</b> <code>typed()</code> sorgt dafür, dass ein Name seinen Typ behält. Eine Zahl bleibt eine Zahl (ein Zahl-Text wird umgewandelt), ein Text bleibt ein Text. Sonst kommt ein klarer Fehler.</p>
+
+<h2 id="karte">Karte der Datei</h2>
+<table>
+<tr><th>Zeilen</th><th>Inhalt</th></tr>
+<tr><td>1–130</td><td>Importe, Konstanten (<code>TOKEN</code>, <code>HEADS</code>, <code>STEPS</code>), Paketsuche, <code>relate</code>, Exceptions</td></tr>
+<tr><td>125–375</td><td>Datentypen: <code>Safe, Such, Thing, Assets, World, Ref</code></td></tr>
+<tr><td>380–552</td><td>Zeilen-Werkzeuge: <code>AlbusError, tokens, unquote, scan, logical_lines, block_lines</code></td></tr>
+<tr><td>554–576</td><td><code>SimCar</code>: das virtuelle Auto</td></tr>
+<tr><td>578–652</td><td><code>class Albus</code>: Zustand und die <code>native</code>-Tabelle</td></tr>
+<tr><td>655–826</td><td>Alltag: <code>connect</code>, <code>fetch</code>, Dateien, Befehle, Simulation</td></tr>
+<tr><td>828–1077</td><td><b>Vorbereitung:</b> <code>expand, check, check_names, step, prepare, tests, run</code></td></tr>
+<tr><td>1079–1248</td><td><b>Ausführung:</b> <code>collect, exec_top, exec_body, for_times, for_each</code></td></tr>
+<tr><td>1270–1370</td><td>Variablen: <code>get, put, typed, ref</code></td></tr>
+<tr><td>1373–1685</td><td><b>Anweisungen:</b> <code>exec_line, do_if, do_init, do_add</code></td></tr>
+<tr><td>1686–1773</td><td><b>Ausdrücke:</b> <code>expr, term, atom, fill</code></td></tr>
+<tr><td>1775–1970</td><td>Terminal, Fenster, Raycasting, Ton</td></tr>
+<tr><td>1971–2186</td><td>Web: Routen, Sitzungen, Cookies, SQLite, <code>serve</code></td></tr>
+<tr><td>2187–2229</td><td><code>call</code></td></tr>
+<tr><td>2231–2304</td><td><code>translate_cli</code> und <code>main</code></td></tr>
+</table>
+<p><b>Helfer-Dateien:</b> <code>lang.py</code> (Sprachen), <code>pkg.py</code> (Pakete), <code>web.py</code> und <code>dbx.py</code> (Webserver, Datenbank, Passwörter), <code>cubewin.py</code> (3D-Fenster), <code>lib\*.alb</code> (Bibliotheken in albus selbst), <code>overview.py</code> (erzeugt die Status-Übersicht).</p>
+
+<h3>main: der Einstieg</h3>
+<table>
+<tr><th>Aufruf</th><th>Was passiert</th></tr>
+<tr><td><code>python albus.py datei.alb</code></td><td><code>Albus().run(...)</code>: prepare, dann ausführen</td></tr>
+<tr><td><code>--check</code></td><td>nur <code>prepare</code>: "das Programm ist in Ordnung" oder die Fehlermeldung</td></tr>
+<tr><td><code>--test</code></td><td><code>prepare</code>, dann nur die <code>test</code>-Blöcke (<code>run_tests</code>), jeder für sich</td></tr>
+<tr><td><code>--json</code></td><td>dasselbe als JSON (für den Editor)</td></tr>
+<tr><td><code>--translate de datei.alb</code></td><td>schreibt das Programm in einer anderen Sprache, prüft per Rückübersetzung</td></tr>
+</table>
+
+<h2 id="beispiel">Ein Beispiel, Schritt für Schritt</h2>
+<p>Dieses Programm habe ich wirklich laufen lassen. Es gibt <code>10</code> und <code>gross</code> aus:</p>
+<pre>fn double with n:
+    n times 2
+
+save 5 as x
+write double x to console
+if x mt 3 do write "gross" to console lest chaos do write "klein" to console</pre>
+<table>
+<tr><th>Phase</th><th>Was albus tut</th></tr>
+<tr><td>block_lines</td><td>vier Zeilen, <code>n times 2</code> ist tiefer eingerückt (Teil von <code>double</code>)</td></tr>
+<tr><td>check</td><td>alles hat eine erlaubte Form</td></tr>
+<tr><td>collect</td><td><code>funcs["double"] = (["n"], [Zeile "n times 2"])</code></td></tr>
+<tr><td>exec_top, Zeile <code>save 5 as x</code></td><td><code>exec_line</code> -> <code>save_as_index</code> findet das <code>as</code> -> <code>put("x", 5)</code> in <code>self.g</code></td></tr>
+<tr><td>Zeile <code>write double x to console</code></td><td>Wörter vor dem letzten <code>to</code>: <code>double x</code>. <code>atom</code> sieht <code>double</code> (1 Argument), liest <code>x</code> = 5, ruft <code>call("double", [5])</code></td></tr>
+<tr><td>in <code>call</code></td><td><code>env = {"n": 5}</code>, <code>exec_body</code>: <code>n times 2</code> -> <code>times</code> ist natives Wort -> 10. Das ist die letzte Zeile, also das Ergebnis.</td></tr>
+<tr><td>zurück in <code>write</code></td><td><code>print("10")</code></td></tr>
+<tr><td>Zeile <code>if ...</code></td><td><code>do_if</code> teilt bei <code>lest</code> in zwei Zweige. Zweig 1: <code>x mt 3</code> stimmt (<code>relate(5, 3)</code> gibt <code>mt</code>). Also läuft <code>write "gross"</code>. Zweig 2 (<code>chaos</code>) wird nie gelesen.</td></tr>
+</table>
+
+<h2>Was dir beim Lesen auffallen wird</h2>
+<ul>
+<li>Fast alles ist mit <b>[vorläufig]</b> markiert: Gilbert hat es noch nicht endgültig festgelegt.</li>
+<li><code>tokens()</code> merkt sich jede zerlegte Zeile (<code>_TOKEN_CACHE</code>). Schleifen zerlegen so dieselbe Zeile nur einmal.</li>
+<li>Die Datei ist groß, weil <code>class Albus</code> alles trägt: Sprache, Web, Datenbank, Terminal, 3D. Die Kernlogik (Zeilen 828–1773) ist etwa 40 %.</li>
+<li>Alles ist <b>textbasiert</b>: Es gibt keinen Syntaxbaum. Das macht die Sprache leicht zu ändern, aber jede Regel steckt in einer Kette von <code>if</code>s.</li>
+</ul>
+
+</main></body></html>

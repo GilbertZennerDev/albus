@@ -1,0 +1,4 @@
+fn notiz with fname:
+	save cinput to fname as file as md
+
+exec notiz "notiz"

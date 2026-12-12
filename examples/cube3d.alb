@@ -1,0 +1,13 @@
+#cube3d: Raycaster. Tasten: w s vor/zurueck, a d drehen, q Ende
+use cube3d
+use raycast
+open_window
+load_models "examples/cube3d/models"
+load_textures "examples/cube3d/textures"
+load_sounds "examples/cube3d/sounds"
+load_level "examples/cube3d/level1.txt"
+write "models:" and 3dmodels to console
+write "textures:" and textures to console
+write "sounds:" and sounds to console
+play sounds.step.wav
+exec run_game

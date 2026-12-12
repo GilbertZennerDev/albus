@@ -1,0 +1,14 @@
+#lang es
+función dime con texto:
+	escribe texto a consola
+
+función doble con n:
+	si n menor que 2 devuelve 1 si no azar n por 2
+
+dime "Hola mundo, si y para siguen siendo texto"
+escribe doble 5 a consola
+para 3:
+	escribe "x" a consola
+guarda 7 como tamaño
+escribe tamaño
+escribe tamaño más 1

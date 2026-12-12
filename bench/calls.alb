@@ -1,0 +1,14 @@
+# Benchmark 2: Funktionsaufrufe und if (100000 Aufrufe)
+fn pick with x:
+    if x lt 5 return 1 lest chaos return 2
+
+fn run with limit:
+    init counter n
+    save 0 as sum
+    loop until n equals limit:
+        up n
+        save pick n as v
+        set sum plus v
+    write sum to console
+
+exec run 100000

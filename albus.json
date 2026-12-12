@@ -1,0 +1,8 @@
+{
+  "name": "albus",
+  "version": "0.1.0",
+  "main": "main.alb",
+  "dependencies": {
+    "ui": "^1.2.0"
+  }
+}

@@ -1,0 +1,15 @@
+#guestbook: a web app with a form (provisional)
+init text entries
+fn home:
+    # entries are already HTML-safe (the page parameter escapes), so {!entries} (raw) is right here
+    webpage "guestbook" and fill """
+        <h1>guestbook</h1>
+        <form method="post" action="/add"><input name="text"><button>sign</button></form>
+        <pre>{!entries}</pre>
+        """
+fn add_entry with text:
+    add text to entries
+    redirect "/"
+on path "/" do home
+on path "/add" do add_entry
+serve 8080

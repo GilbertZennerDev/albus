@@ -1,0 +1,10 @@
+# Benchmark 1: Schleife mit Rechnen (200000 Runden)
+fn run with limit:
+    init counter n
+    save 0 as total
+    loop until n equals limit:
+        up n
+        set total plus n times 2
+    write total to console
+
+exec run 200000

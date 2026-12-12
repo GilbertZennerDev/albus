@@ -1,0 +1,5 @@
+#texteditor
+
+prog albus_texteditor:
+    use editor
+    exec run

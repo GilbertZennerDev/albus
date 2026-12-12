@@ -1,0 +1,18 @@
+{
+  "name": "Português",
+  "words": {
+    "programa": "prog", "novo": "init", "função": "fn", "com": "with", "executa": "exec",
+    "ciclo": "loop", "até": "until", "se": "if", "senão": "lest", "senão acaso": "lest chaos",
+    "acaso": "chaos", "escreve": "write", "guarda": "save", "como": "as", "tal": "such",
+    "devolve": "return", "cancela": "cancel", "para": "for", "para cada": "for each", "dentro": "in", "ao": "on", "tecla": "key", "fazer": "do",
+    "adiciona": "add", "apaga": "delete", "obtém": "get", "usa": "use",
+    "testa": "test", "espera": "expect", "sobe": "up", "desce": "down",
+    "multiplica": "mult", "divide": "div", "e": "and", "em": "to", "de": "of", "desde": "from",
+    "consola": "console", "texto": "text", "contador": "counter", "coisa": "thing",
+    "diferente de": "is not", "igual": "equal", "igual a": "equal to", "iguala": "equals",
+    "menor que": "less than", "maior que": "more than", "compara": "compare",
+    "vezes": "times", "sobre": "over", "mais": "plus", "menos": "minus",
+    "aleatório": "random", "número": "number", "linha": "line", "campo": "field",
+    "primeiro": "first", "último": "last", "carrega": "load", "entrada": "cinput"
+  }
+}

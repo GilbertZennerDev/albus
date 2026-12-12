@@ -1,0 +1,31 @@
+#shell: a very basic bash clone (provisional). Own commands: cd, pwd, echo, help, exit; everything else is started as a program with real keyboard and screen.
+init text line
+init text answer
+fn prompt:
+    put current_dir
+    put " $ "
+fn builtin_cd with args:
+    save change_dir args as problem
+    if problem equal to "" cancel ""
+    join "cd: " and problem
+fn run_line with line:
+    save trim line as line
+    save word_of line and 1 as command
+    save rest_of line and 2 as args
+    if command equal to "" cancel ""
+    if command equal to "exit" exit
+    if command equal to "cd" cancel builtin_cd args
+    if command equal to "pwd" cancel current_dir
+    if command equal to "echo" cancel args
+    if command equal to "help" cancel "cd DIR, pwd, echo TEXT, help, exit; anything else runs as a program"
+    save run_live line as code
+    cancel ""
+fn show_answer with answer:
+    if answer equal to "" cancel ""
+    write trim answer
+fn shell:
+    loop until line equals "exit":
+        prompt
+        save cinput as line
+        show_answer run_line line
+exec shell

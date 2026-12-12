@@ -1,0 +1,19 @@
+{
+  "name": "Deutsch",
+  "words": {
+    "programm": "prog", "neu": "init", "funktion": "fn", "mit": "with", "ausführen": "exec", "führe aus": "exec",
+    "schleife": "loop", "bis": "until", "wenn": "if", "sonst": "lest", "sonst zufall": "lest chaos",
+    "zufall": "chaos", "schreibe": "write", "speichere": "save", "als": "as", "solches": "such",
+    "zurück": "return", "gib zurück": "return", "abbrechen": "cancel", "stopp": "break",
+    "für": "for", "für jedes": "for each", "in": "in", "bei": "on", "taste": "key", "tun": "do",
+    "füge hinzu": "add", "hinzufügen": "add", "lösche": "delete", "hole": "get", "benutze": "use",
+    "teste": "test", "erwarte": "expect", "erhöhe": "up", "verringere": "down",
+    "multipliziere": "mult", "teile": "div", "und": "and", "zu": "to", "von": "of", "aus": "from",
+    "konsole": "console", "text": "text", "zähler": "counter", "ding": "thing",
+    "ist": "is", "ist nicht": "is not", "gleich": "equal", "gleich wie": "equal to", "gleicht": "equals",
+    "kleiner als": "less than", "größer als": "more than", "vergleiche": "compare",
+    "mal": "times", "durch": "over", "plus": "plus", "minus": "minus",
+    "zufallszahl": "random", "zahl": "number", "zeile": "line", "feld": "field",
+    "erste": "first", "letzte": "last", "lade": "load", "eingabe": "cinput"
+  }
+}

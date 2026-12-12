@@ -1,0 +1,48 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>albus Diagramm</title>
+<style>
+:root{--bg:#f6f4ef;--fg:#222;--line:#fff;--fn:#dcebf7;--prog:#e8e1f5;--frame:#f9ecd2;--note:#eee;--thr:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1f23;--fg:#e8e8e8;--line:#2a2d33;--fn:#1f3a52;--prog:#37304f;--frame:#4a3d1f;--note:#2a2a2a;--thr:#ff7b6b}}
+body{background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;margin:16px}
+h1{font-size:18px} #wrap{position:relative;display:inline-block;min-width:60%}
+.box{border:1.5px solid #8888;border-radius:8px;margin:6px;background:var(--line)}
+.box.fn{background:var(--fn)} .box.prog{background:var(--prog)} .box.frame{background:var(--frame)}
+.box.mod{background:var(--prog);border-style:dotted}.box.mod>.head{cursor:pointer}
+.box.mod.closed>.body{display:none}.box.mod>.head::before{content:"▾ "}.box.mod.closed>.head::before{content:"▸ "}
+.box.note{background:var(--note);border-style:dashed;opacity:.75}
+.head{padding:4px 10px;font-family:ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.box.fn>.head,.box.prog>.head{font-weight:700}
+.body{padding:2px 4px 6px 14px}.leaf>.head{padding:3px 10px}
+.hl{outline:3px solid var(--thr)}
+svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+path{fill:none;stroke:var(--thr);stroke-width:1.6;opacity:.55}
+path.on{opacity:1;stroke-width:3}
+small{opacity:.7}
+</style>
+<h1>guestbook.alb <small>Fäden = Aufruf → fn. Klick auf einen Block zeigt seine Fäden.</small></h1>
+<div id="wrap"><div class="box note leaf" id="n0"><div class="head">#guestbook: a web app with a form (provisional)</div></div><div class="box line leaf" id="n1"><div class="head">init text entries</div></div><div class="box fn" id="n2"><div class="head">fn home:</div><div class="body"><div class="box note leaf" id="n3"><div class="head"># entries are already HTML-safe (the page parameter escapes), so {!entries} (raw) is right here</div></div><div class="box line" id="n4"><div class="head">webpage &quot;guestbook&quot; and fill &quot;&quot;&quot;</div><div class="body"><div class="box line leaf" id="n5"><div class="head">&lt;h1&gt;guestbook&lt;/h1&gt;</div></div><div class="box line leaf" id="n6"><div class="head">&lt;form method=&quot;post&quot; action=&quot;/add&quot;&gt;&lt;input name=&quot;text&quot;&gt;&lt;button&gt;sign&lt;/button&gt;&lt;/form&gt;</div></div><div class="box line leaf" id="n7"><div class="head">&lt;pre&gt;{!entries}&lt;/pre&gt;</div></div><div class="box line leaf" id="n8"><div class="head">&quot;&quot;&quot;</div></div></div></div></div></div><div class="box fn" id="n9"><div class="head">fn add_entry with text:</div><div class="body"><div class="box line leaf" id="n10"><div class="head">add text to entries</div></div><div class="box line leaf" id="n11"><div class="head">redirect &quot;/&quot;</div></div></div></div><div class="box line leaf" id="n12"><div class="head">on path &quot;/&quot; do home</div></div><div class="box line leaf" id="n13"><div class="head">on path &quot;/add&quot; do add_entry</div></div><div class="box line leaf" id="n14"><div class="head">serve 8080</div></div><svg id="svg"></svg></div>
+<script>
+const E=[[12, 2], [13, 9]],w=document.getElementById('wrap'),s=document.getElementById('svg');
+function vis(i){let e=document.getElementById('n'+i);
+  while(e&&e.id!=='wrap'){const h=e.querySelector(':scope>.head');if(h&&h.offsetParent!==null)return h;e=e.parentElement}return null}
+function draw(sel){
+  s.innerHTML='';const r=w.getBoundingClientRect();
+  s.setAttribute('width',r.width);s.setAttribute('height',r.height);
+  for(const [a,b] of E){
+    const A=vis(a),B=vis(b);
+    if(!A||!B)continue;
+    const x=A.getBoundingClientRect(),y=B.getBoundingClientRect();
+    const x1=x.right-r.left,y1=x.top+x.height/2-r.top,x2=y.right-r.left,y2=y.top+y.height/2-r.top;
+    const bend=Math.max(x1,x2)+40+Math.abs(y2-y1)/8;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M${x1} ${y1} C${bend} ${y1} ${bend} ${y2} ${x2} ${y2}`);
+    if(sel!==null&&(a===sel||b===sel))p.classList.add('on');
+    s.appendChild(p);
+  }
+}
+document.querySelectorAll('.box').forEach(b=>b.addEventListener('click',e=>{
+  e.stopPropagation();document.querySelectorAll('.hl').forEach(h=>h.classList.remove('hl'));
+  if(b.classList.contains('mod')&&e.target.closest('.head')===b.querySelector(':scope>.head'))b.classList.toggle('closed');
+  b.classList.add('hl');draw(+b.id.slice(1));}));
+document.body.addEventListener('click',()=>{document.querySelectorAll('.hl').forEach(h=>h.classList.remove('hl'));draw(null)});
+addEventListener('resize',()=>draw(null));draw(null);
+</script></html>

@@ -1,0 +1,15 @@
+# Benchmark 3: Text und thing (20000 Zahlen)
+fn run with limit:
+    init thing d
+    init counter n
+    loop until n equals limit:
+        up n
+        add n to d
+    save 0 as s
+    init counter i
+    loop until i equals limit:
+        up i
+        set s plus item minus i and 1 of d
+    write s to console
+
+exec run 20000

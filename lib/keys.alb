@@ -1,0 +1,3 @@
+#keys: Standardbelegung. Ein Projekt überschreibt nur, was es anders will.
+on key ctrl_o do save_file
+on key ctrl_x do exit

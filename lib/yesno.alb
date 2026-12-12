@@ -1,0 +1,7 @@
+#yesno: Ja/Nein-Frage, die Texte und die Auswertung
+save "Yes/No" as YesNo
+save "You said yes" as ConfirmYes
+save "You said no" as ConfirmNo
+save "I did not understand" as ConfirmChaos
+fn handleConfirm with buffer:
+    write ConfirmYes lest buffer be No lest chaos

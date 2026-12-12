@@ -1,0 +1,18 @@
+#sights_web: a web app in the style of whatsit, no HTML (provisional)
+use ui
+init text saved
+fn home:
+    app "sights"
+    para "I see old stuff."
+    card "Colosseum" and "Rome"
+    card "Eiffel Tower" and "Paris"
+    heading "my list"
+    form "/save" and "text" and "a place" and "save"
+    items saved
+    done
+fn save_place with text:
+    add text to saved
+    redirect "/"
+on path "/" do home
+on path "/save" do save_place
+serve 8080

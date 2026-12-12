@@ -1,0 +1,22 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>albus – Editorial</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@400;600&family=Lora:ital@1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f3ea;--ink:#1b1b1b;--red:#b3261e}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 'Source Sans 3',sans-serif}
+.p{max-width:980px;margin:0 auto;padding:0 24px}.top{border-bottom:4px double var(--ink);text-align:center;padding:26px 0 14px}.top small{display:flex;justify-content:space-between;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.top h1{font:900 clamp(54px,11vw,120px)/1 'Playfair Display';margin:6px 0;letter-spacing:-.02em}
+h2{font:700 clamp(28px,4vw,44px)/1.15 'Playfair Display';margin:30px 0 10px}.lead{font:italic 22px/1.5 Lora;color:#444}
+.cols{columns:2 300px;column-gap:40px;column-rule:1px solid #bbb}.cols p:first-child:first-letter{float:left;font:900 74px/.8 'Playfair Display';padding:6px 8px 0 0}
+pre{background:#1b1b1b;color:#f7f3ea;padding:18px;font:14px/1.7 ui-monospace,Consolas,monospace;overflow:auto;border-left:6px solid var(--red)}
+.fig{border:1px solid var(--ink);padding:14px;margin:24px 0;background:#fffdf7}.fig figcaption{font:italic 14px Lora;color:#555;margin-top:8px}
+.btn{display:inline-block;background:var(--red);color:#fff;padding:12px 26px;text-decoration:none;letter-spacing:.1em;text-transform:uppercase;font-weight:600;font-size:14px}.btn:hover{background:#1b1b1b}
+svg rect{fill:#fff;stroke:#1b1b1b}svg path{stroke:var(--red);stroke-width:2;fill:none}svg text{font:13px 'Playfair Display';fill:#1b1b1b}
+footer{border-top:4px double var(--ink);margin-top:40px;padding:18px 0;text-align:center;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+</style><body><div class="p"><div class="top"><small><span>Nr. 1</span><span>Eine Sprache für Menschen</span><span>Kostenlos</span></small><h1>albus</h1><div class="lead">Die Zeitung für Code, den man wie Prosa liest</div></div>
+<h2>Eine Sprache, die man nicht übersetzen muss</h2>
+<div class="cols"><p>Wer albus liest, versteht es. Statt Klammern und Symbolen stehen dort Wörter: <b>save</b>, <b>write</b>, <b>lest</b>. Vier Leerzeichen rücken einen Block ein, mehr Regeln gibt es kaum.</p><p>Und wenn Funktionen einander aufrufen, wird es im Text schnell unübersichtlich. Darum zeichnet albus das Netz dazu: jede Funktion eine Insel, jeder Aufruf eine Brücke.</p></div>
+<pre>fn grade with n:
+    if n lt 50 "schlecht" lest n lt 80 "ok" lest chaos "super"
+write grade 90 to console</pre>
+<figure class="fig"><svg viewBox="0 0 520 130" width="100%"><rect x="10" y="45" width="110" height="40"/><text x="30" y="70">Hauptteil</text><rect x="210" y="10" width="110" height="40"/><text x="248" y="35">grade</text><rect x="400" y="80" width="110" height="40"/><text x="425" y="105">say_text</text><path d="M120 65C170 65 160 30 210 30"/><path d="M320 30C370 30 350 100 400 100"/></svg><figcaption>Abb. 1: Das Funktionsnetz eines kleinen Programms.</figcaption></figure>
+<a class="btn" href="#">Sprachführer lesen</a>
+<footer>albus · python albus.py datei.alb</footer></div></body></html>

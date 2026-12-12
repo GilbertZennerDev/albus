@@ -1,0 +1,29 @@
+# Das virtuelle Auto selbst steuern (cube3d). W/Pfeil hoch = vor, S/Pfeil runter = zurück,
+# A/Pfeil links = links, D/Pfeil rechts = rechts, Leertaste = anhalten, Q oder Esc = Ende.
+# Jeder Tastendruck fährt das Auto einen kurzen Moment; Taste gedrückt halten = weiterfahren.
+use cube3d
+use car
+open_window
+load_level "examples/cube3d/level1.txt"
+connect "sim"
+fn go_forward:
+    drive_for "F" 0.15
+fn go_back:
+    drive_for "B" 0.15
+fn go_left:
+    drive_for "L" 0.15
+fn go_right:
+    drive_for "R" 0.15
+fn halt:
+    stop
+on key w do go_forward
+on key s do go_back
+on key a do go_left
+on key d do go_right
+on key up do go_forward
+on key down do go_back
+on key left do go_left
+on key right do go_right
+on key space do halt
+show_view
+loop keypress

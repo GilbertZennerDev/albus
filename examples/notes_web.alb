@@ -1,0 +1,59 @@
+#notes_web: a tiny app with sign-up, login and private notes (provisional). Needs: albus add ui, auth
+use ui
+use auth
+db_open "notes.db"
+auth_setup
+sql_run "CREATE TABLE IF NOT EXISTS notes (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, body TEXT NOT NULL)" and ""
+fn login_page with problem:
+    app "notes"
+    heading "sign in"
+    note problem
+    form_start "/login"
+    input "email" and "email"
+    secret "password" and "password"
+    submit "sign in"
+    form_end
+    heading "new here?"
+    form_start "/register"
+    input "email" and "email"
+    secret "password" and "password"
+    submit "sign up"
+    form_end
+    done
+fn notes_page:
+    app "notes"
+    para current_user
+    form "/add" and "body" and "a note" and "save"
+    init thing mine
+    for each row in sql_rows "SELECT body FROM notes WHERE owner = ? ORDER BY id DESC" and current_user:
+        add field "body" of row to mine
+    items mine
+    link "sign out" and "/logout"
+    done
+fn home:
+    if is_logged_in equal to 1 cancel notes_page
+    login_page ""
+fn do_login with email, password:
+    save login email and password as problem
+    if problem equal to "" redirect "/"
+    login_page problem
+fn do_register with email, password:
+    save register email and password as problem
+    if problem equal to "" cancel do_login email and password
+    login_page problem
+fn add_note with body:
+    if is_logged_in equal to 0 redirect "/"
+    init thing v
+    add current_user to v
+    add body to v
+    sql_run "INSERT INTO notes (owner, body) VALUES (?, ?)" and v
+    redirect "/"
+fn do_logout:
+    logout
+    redirect "/"
+on path "/" do home
+on path "/login" do do_login
+on path "/register" do do_register
+on path "/add" do add_note
+on path "/logout" do do_logout
+serve 8080

@@ -1,0 +1,7 @@
+fn my_counter with limit:
+	init counter count //inits type counter (unsigned int) at 0
+	loop until count equals limit:
+		on key BASIC up count
+		write count to console
+
+exec my_counter 3

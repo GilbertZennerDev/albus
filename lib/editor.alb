@@ -1,0 +1,14 @@
+#editor: alles, was jeder Texteditor gleich braucht
+use cursor
+use keys
+use files
+init text total_text
+init text exit as such as exit()
+fn r_cinput with cursor:
+    text from cinput
+fn a_cinput:
+    add r_cinput cursor to total_text lest be exit
+fn show_total_text with cursor:
+    write bigtext total_text to console
+fn run:
+    loop a_cinput and show_total_text

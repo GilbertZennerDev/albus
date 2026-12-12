@@ -1,0 +1,10 @@
+# Das Auto virtuell fahren (cube3d): dasselbe Programm wie drive.alb, nur connect "sim" statt echter Adresse.
+use cube3d
+open_window
+load_level "examples/cube3d/level1.txt"
+use car
+connect "sim"
+exec drive_for "F" 2
+exec drive_for "R" 1
+exec drive_for "F" 2
+exec stop

@@ -1,0 +1,14 @@
+#lang pt
+função diz com texto:
+	escreve texto em consola
+
+função dobro com n:
+	se n menor que 2 devolve 1 senão acaso n vezes 2
+
+diz "Ola mundo, se e para continuam texto"
+escreve dobro 5 em consola
+para 3:
+	escreve "x" em consola
+guarda 7 como tamanho
+escreve tamanho
+escreve tamanho mais 1

@@ -1,0 +1,7 @@
+{
+  "name": "ui",
+  "version": "1.2.0",
+  "description": "Seiten aus Bausteinen: app, heading, para, card, cards, tag, link, form, form_start, input, secret, submit, form_end, items, done. Kein HTML im Programm",
+  "main": "main.alb",
+  "dependencies": { "theme-whatsit": "^1.0.0" }
+}

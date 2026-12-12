@@ -1,0 +1,11 @@
+#assets: Ordner laden. Jede Funktion fuellt eine Sammlung, benannt nach den lokalen Dateinamen.
+#  load_models "models"  ->  3dmodels.hero.blend     load_textures "t"  ->  textures.wall.png
+#  load_sounds "s"       ->  sounds.step.wav         load_levels "l"    ->  levels.level1.txt
+fn load_models with folder:
+    get 3dmodels as such from folder
+fn load_textures with folder:
+    get textures as such from folder
+fn load_sounds with folder:
+    get sounds as such from folder
+fn load_levels with folder:
+    get levels as such from folder

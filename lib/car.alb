@@ -1,0 +1,21 @@
+# Ferngesteuertes Auto: schickt Textzeilen an Arduino/ESP32 (Sketch: examples\car\car.ino).
+# Benutzung:  use car   dann   connect "192.168.4.1:8080"  (oder "COM3")  und  forward / left / stop ...
+fn forward:
+    send "F"
+
+fn back:
+    send "B"
+
+fn left:
+    send "L"
+
+fn right:
+    send "R"
+
+fn stop:
+    send "S"
+
+fn drive_for with command and seconds:
+    send command
+    wait seconds
+    send "S"

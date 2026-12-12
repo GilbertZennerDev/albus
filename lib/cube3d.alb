@@ -1,0 +1,26 @@
+#cube3d: Wortschatz fuer einen Raycaster (cub3d-Art). Eingebaut sind: load_level, move, turn,
+#show_view, keypress, play, player_x, player_y, player_angle. Hier stehen nur Tasten und der Spielablauf.
+#Speicher: nichts freigeben, das macht albus selbst (automatische Muellabfuhr).
+use assets
+fn step_forward:
+    move 0.25
+fn step_back:
+    move -0.25
+fn turn_left:
+    turn -10
+fn turn_right:
+    turn 10
+on key w do step_forward
+on key s do step_back
+on key a do turn_left
+on key d do turn_right
+on key up do step_forward
+on key down do step_back
+on key left do turn_left
+on key right do turn_right
+on key q do exit
+on key ctrl_x do exit
+on key esc do exit
+fn run_game:
+    show_view
+    loop keypress and show_view

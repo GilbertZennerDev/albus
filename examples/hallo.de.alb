@@ -1,0 +1,14 @@
+#lang de
+funktion sage_text mit text:
+	schreibe text zu konsole
+
+funktion doppelt mit n:
+	wenn n kleiner als 2 zurück 1 sonst zufall n mal 2
+
+sage_text "Hallo Welt, wenn und fuer bleiben Text"
+schreibe doppelt 5 zu konsole
+für 3:
+	schreibe "x" zu konsole
+speichere 7 als größe
+schreibe größe
+schreibe größe plus 1

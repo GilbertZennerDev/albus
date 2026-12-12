@@ -1,0 +1,4 @@
+#files: Gegenstück zu load. Der Dateiname steht in file_name (leer = untitled.txt)
+init text file_name
+fn save_file:
+    save total_text to file_name as file

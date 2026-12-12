@@ -1,0 +1,14 @@
+#lang fr
+fonction dis_texte avec texte:
+	écris texte vers console
+
+fonction double avec n:
+	si n plus petit que 2 retourne 1 sinon hasard n fois 2
+
+dis_texte "Salut le monde, si et pour restent du texte"
+écris double 5 vers console
+pour 3:
+	écris "x" vers console
+sauve 7 comme taille
+écris taille
+écris taille plus 1

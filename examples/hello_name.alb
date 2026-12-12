@@ -1,0 +1,5 @@
+fn ask_and_say_name with text:
+	save cinput as name
+	write "hello" and name and text to console
+
+exec ask_and_say_name "!"

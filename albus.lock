@@ -1,0 +1,10 @@
+{
+  "theme-whatsit": {
+    "version": "1.0.0",
+    "sha256": "d7f379bcbba7beb2a81e40fcb3963e035b6e66b480f012dccb8f1d20af6f6004"
+  },
+  "ui": {
+    "version": "1.2.0",
+    "sha256": "46216d18e896eaa50c6422c76d94871b6f7acf14a2f62bb7e376d3f9d368b56c"
+  }
+}

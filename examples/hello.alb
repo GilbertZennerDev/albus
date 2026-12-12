@@ -1,0 +1,5 @@
+#say_text
+fn say_text with text:
+    write text to console
+
+say_text "bla"

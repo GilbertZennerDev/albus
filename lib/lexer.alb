@@ -1,0 +1,198 @@
+# lexer: die Scan-Engine für Scanner, die ft_lex erzeugt (ft_lex --lang=albus) [vorläufig]
+# Der erzeugte Scanner liefert nur die Tabellen (yy_trans, yy_cls, ...) und die Regel-Aktionen yy_rule_N.
+# Alles Gleichbleibende (längster Treffer, Gleichstand, Trailing Context, ^ und $, Zeilenzählen) steht nur hier.
+# Zustände, Regeln und Start-Bedingungen zählen ab 1; Zustand 0 heißt "kein Übergang".
+# Die Tabellen sind so erzeugt, dass Eintrag N an Stelle N steht (ab 1); items zählen ab 0, darum überall `minus ... and 1` (yy_t = Hilfswert).
+init counter yy_n
+init counter yy_t
+init counter yy_t2
+init counter yy_pos
+init counter yy_off
+init counter yy_state
+init counter yy_next
+init counter yy_ix
+init counter yy_b
+init counter yy_c
+init counter yy_k
+init counter yy_kend
+init counter yy_k2
+init counter yy_k2end
+init counter yy_j
+init counter yy_jend
+init counter yy_r
+init counter yy_cr
+init counter yy_len
+init counter yy_ts
+init counter yy_ok
+init counter yy_acc_ok
+init counter yy_better
+init counter yy_saw
+init counter yy_stop
+init counter yy_done
+init counter yy_attempt
+init counter yy_best_rule
+init counter yy_best_len
+init counter yy_suppress
+init counter yy_bol
+init counter yy_cond
+init counter yylineno
+init counter yyleng
+init text yytext
+init thing yy_in
+save 1 as yy_bol
+save 1 as yy_cond
+save 1 as yylineno
+
+# begin NAME wechselt die Start-Bedingung (NAME ist INITIAL oder ein %s/%x-Name)
+fn begin with condition:
+    save condition to yy_cond
+
+fn yylex:
+    save read_stdin as yy_in
+    save size of yy_in as yy_n
+    loop until yy_done equals 1:
+        exec yy_step
+
+# ein Versuch: längsten Treffer ab yy_pos suchen, dann Aktion oder Echo
+fn yy_step:
+    up yy_attempt
+    save plus yy_cond and times yy_bol and yy_ncond as yy_t
+    save item minus yy_t and 1 of yy_starts to yy_state
+    save 0 as yy_off
+    save 0 as yy_best_rule
+    save 0 as yy_best_len
+    save 0 as yy_stop
+    loop until yy_stop equals 1:
+        exec yy_scan_one
+    exec yy_finish
+
+fn yy_scan_one:
+    exec yy_note_trailing
+    save 1 as yy_acc_ok
+    if yy_off equal 0 exec yy_chk_suppress
+    if yy_acc_ok equal 1 exec yy_accept_here
+    save plus yy_pos and plus yy_off and 1 as yy_ix
+    if yy_ix mt yy_n save 1 as yy_stop
+    if yy_ix lt plus yy_n and 1 exec yy_advance
+
+fn yy_chk_suppress:
+    if yy_suppress equal 1 save 0 as yy_acc_ok
+
+fn yy_advance:
+    save item minus yy_ix and 1 of yy_in as yy_b
+    save item yy_b of yy_cls as yy_c
+    save plus times minus yy_state and 1 and yy_ncls and yy_c as yy_t
+    save item minus yy_t and 1 of yy_trans as yy_next
+    if yy_next equal 0 save 1 as yy_stop
+    if yy_next mt 0 exec yy_move
+
+fn yy_move:
+    save yy_next as yy_state
+    up yy_off
+
+# Regeln mit Trailing Context merken sich, wo der Haupttext endet (yy_tstamp = in welchem Versuch)
+fn yy_note_trailing:
+    save item minus yy_state and 1 of yy_tr_off as yy_k2
+    save item yy_state of yy_tr_off as yy_k2end
+    loop until yy_k2 equals yy_k2end:
+        save item minus yy_k2 and 1 of yy_tr_rule as yy_r
+        save yy_off to item minus yy_r and 1 of yy_tpos
+        save yy_attempt to item minus yy_r and 1 of yy_tstamp
+        up yy_k2
+
+# Nimmt die erste Regel dieses Zustands, die passt (aufsteigend); $ passt nur vor Zeilenende oder Ende
+fn yy_accept_here:
+    save item minus yy_state and 1 of yy_acc_off as yy_k
+    save item yy_state of yy_acc_off as yy_kend
+    loop until yy_k equals yy_kend:
+        exec yy_try_candidate
+
+fn yy_try_candidate:
+    save item minus yy_k and 1 of yy_acc_rule as yy_cr
+    save 1 as yy_ok
+    if item minus yy_k and 1 of yy_acc_eol equal 1 exec yy_check_eol
+    if yy_ok equal 1 exec yy_take
+    if yy_ok equal 0 up yy_k
+
+fn yy_check_eol:
+    save 0 as yy_ok
+    save plus yy_pos and plus yy_off and 1 as yy_ix
+    if yy_ix mt yy_n save 1 as yy_ok
+    if yy_ix lt plus yy_n and 1 exec yy_eol_byte
+
+fn yy_eol_byte:
+    save item minus yy_ix and 1 of yy_in as yy_b
+    if yy_b equal 10 save 1 as yy_ok
+
+# Trefferlänge: bei Trailing Context bis zur gemerkten Stelle. Länger gewinnt, bei Gleichstand die frühere Regel.
+fn yy_take:
+    save yy_off as yy_len
+    save item minus yy_cr and 1 of yy_tstamp as yy_ts
+    if yy_ts equal yy_attempt save item minus yy_cr and 1 of yy_tpos as yy_len
+    save 0 as yy_better
+    if yy_best_rule lt 1 save 1 as yy_better
+    if yy_len mt yy_best_len save 1 as yy_better
+    if yy_len equal yy_best_len exec yy_tie
+    if yy_better equal 1 exec yy_set_best
+    save yy_kend as yy_k
+
+fn yy_tie:
+    if yy_cr lt yy_best_rule save 1 as yy_better
+
+fn yy_set_best:
+    save yy_cr as yy_best_rule
+    save yy_len as yy_best_len
+
+fn yy_finish:
+    if yy_best_rule lt 1 exec yy_nomatch
+    if yy_best_rule mt 0 exec yy_matched
+
+# kein Treffer: am Ende fertig, sonst das Byte unverändert ausgeben (Echo)
+fn yy_nomatch:
+    if yy_pos equal yy_n exec yy_eof
+    if yy_pos lt yy_n exec yy_echo1
+
+fn yy_eof:
+    save 0 as yy_suppress
+    save 1 as yy_done
+
+fn yy_echo1:
+    save plus yy_pos and 1 as yy_ix
+    save item minus yy_ix and 1 of yy_in as yy_b
+    save minus yy_ix and 1 as yy_t
+    put text_of yy_in and yy_t and yy_t
+    up yy_pos
+    save 0 as yy_bol
+    if yy_b equal 10 exec yy_nl1
+    save 0 as yy_suppress
+
+fn yy_nl1:
+    save 1 as yy_bol
+    up yylineno
+
+fn yy_matched:
+    save 0 as yy_suppress
+    if yy_best_len equal 0 save 1 as yy_suppress
+    save plus yy_pos and yy_best_len as yy_t2
+    save minus yy_t2 and 1 as yy_t2
+    save text_of yy_in and yy_pos and yy_t2 as yytext
+    save yy_best_len as yyleng
+    exec yy_count_lines
+    save plus yy_pos and yy_best_len as yy_pos
+    exec yy_dispatch
+
+# Zeilen zählen und merken, ob der Treffer mit einem Zeilenende aufhörte (dann beginnt die nächste Zeile)
+fn yy_count_lines:
+    save plus yy_pos and 1 as yy_j
+    save plus yy_pos and plus yy_best_len and 1 as yy_jend
+    save 0 as yy_saw
+    loop until yy_j equals yy_jend:
+        save item minus yy_j and 1 of yy_in as yy_b
+        save 0 as yy_saw
+        if yy_b equal 10 exec yy_saw_nl
+        up yy_j
+    if yy_best_len mt 0 save yy_saw as yy_bol
+
+fn yy_saw_nl:
+    up yylineno
+    save 1 as yy_saw

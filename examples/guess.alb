@@ -1,0 +1,13 @@
+#zahlenraten
+prog guess:
+    fn guess_game with limit:
+        init counter tries
+        init counter answer
+        save random 1 and limit as secret
+        write "Ich denke an eine Zahl von 1 bis" and limit to console
+        loop until answer equals secret:
+            save number cinput as answer
+            up tries
+            if answer lt secret write "zu klein" to console lest answer mt secret write "zu gross" to console
+        write "richtig nach" and tries and "Versuchen" to console
+    exec guess_game 10
