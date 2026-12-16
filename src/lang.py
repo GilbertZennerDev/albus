@@ -8,7 +8,7 @@ import os
 import re
 import unicodedata
 
-LANG_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lang")
+LANG_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lang")
 PRAGMA = re.compile(r"\s*(?:#|//)\s*lang\s+([A-Za-z-]+)\s*$")
 WORD = re.compile(r"\w[\w.]*")
 FOLD = {"ä": "ae", "ö": "oe", "ü": "ue", "ß": "ss", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "œ": "oe", "æ": "ae"}
@@ -190,7 +190,7 @@ def to_lang(src, code, string_end):
 
 def back(src, code, string_end):
     """Datei mit `#lang`-Zeile zurück ins Englische (ohne die Pragma-Zeile)."""
-    return "\n".join(translate_line(l, code, string_end) for l in src.split("\n")[1:])
+    return "\n".join(translate_line(ln, code, string_end) for ln in src.split("\n")[1:])
 
 
 def guess(src):
@@ -198,7 +198,7 @@ def guess(src):
     Mindestens 2 verschiedene Wörter, die es dort gibt und die kein englisches Wort sind. [vorläufig]"""
     if detect(src) != "en":
         return None
-    plain = re.sub(r'"(?:[^"\\n]|\.)*"', " ", "\n".join(re.sub(r"(?:#|//).*", "", l) for l in src.splitlines()))
+    plain = re.sub(r'"(?:[^"\\n]|\.)*"', " ", "\n".join(re.sub(r"(?:#|//).*", "", ln) for ln in src.splitlines()))
     mine = {fold(w).lower() for w in WORD.findall(plain)}
     best = None
     for code in available():

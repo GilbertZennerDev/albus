@@ -6,7 +6,7 @@ import os
 import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FILES = ["albus.py", "web.py", "dbx.py", "pkg.py", "lang.py"]
+FILES = ["albus.py", "cli.py", "interpreter.py", "packages.py", "rules.py", "values.py", "syntax.py", "screenmixin.py", "webmixin.py", "web.py", "dbx.py", "pkg.py", "lang.py"]
 
 
 def pattern_of(node):
@@ -30,8 +30,8 @@ def pattern_of(node):
 def extract():
     found = {}
     for name in FILES:
-        path = os.path.join(ROOT, name)
-        if not os.path.isfile(path):
+        path = next((p for p in (os.path.join(ROOT, name), os.path.join(ROOT, "src", name)) if os.path.isfile(p)), None)
+        if path is None:
             continue
         tree = ast.parse(open(path, encoding="utf-8").read())
         for node in ast.walk(tree):

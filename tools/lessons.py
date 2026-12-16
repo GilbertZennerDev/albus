@@ -1,6 +1,11 @@
 # Lektionen der Sandbox. Aufruf: python tools\lessons.py  -> schreibt sandbox.html (aus tools\sandbox.tpl.html)
 # und prüft jede Lösung mit albus.py. Erwartete Ausgabe kommt immer von albus.py selbst.
-import json, os, subprocess, sys, tempfile, shutil
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import shutil
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 L = [
@@ -30,6 +35,7 @@ L = [
       goal="Lade die Modelle und zeige, was drin ist.", solution='use assets\nload_models "examples/cube3d/models"\nwrite 3dmodels to console\nwrite 3dmodels.hero.blend to console', gaps=["use", "load_models", "3dmodels"]),
 ]
 
+
 def albus(src, stdin):
     d = tempfile.mkdtemp()
     try:
@@ -41,17 +47,21 @@ def albus(src, stdin):
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
+
 bad = 0
-for l in L:
-    out, err = albus(l["solution"], l.get("stdin"))
+for lesson in L:
+    out, err = albus(lesson["solution"], lesson.get("stdin"))
     if err.strip():
-        bad += 1; print("FEHLER", l["id"], err)
-    l["expected"] = out
-    for g in l["gaps"]:
-        assert g in l["solution"], (l["id"], g)
-if bad: sys.exit(1)
+        bad += 1
+        print("FEHLER", lesson["id"], err)
+    lesson["expected"] = out
+    for g in lesson["gaps"]:
+        assert g in lesson["solution"], (lesson["id"], g)
+if bad:
+    sys.exit(1)
 if "--json" in sys.argv:
-    json.dump(L, sys.stdout, ensure_ascii=False); sys.exit(0)
+    json.dump(L, sys.stdout, ensure_ascii=False)
+    sys.exit(0)
 tpl = open(os.path.join(ROOT, "tools", "sandbox.tpl.html"), encoding="utf-8").read()
 data = json.dumps(L, ensure_ascii=False).replace("</", "<" + chr(92) + "/")
 open(os.path.join(ROOT, "sandbox.html"), "w", encoding="utf-8", newline="\n").write(tpl.replace("__LESSONS__", data))

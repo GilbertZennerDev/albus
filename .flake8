@@ -1,0 +1,8 @@
+[flake8]
+# Der Code ist für breite Bildschirme geschrieben, ein Umbruch bei 79 würde fast jede Zeile treffen.
+max-line-length = 220
+exclude = __pycache__,albus_packages,registry,examples,lib
+per-file-ignores =
+    tools/lessons.py:E501
+    tools/diagram.py:E501
+    tools/make_error_tables.py:E501

@@ -167,4 +167,3 @@ def split_then(text):
             start = i + 6
     pieces.append(text[start:].strip())
     return [x for x in pieces if x]
-

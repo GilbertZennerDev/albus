@@ -114,6 +114,7 @@ class Window:
             y = ROWS - ((self.t * (18 + (i * 13) % 40) + i * 53) % ROWS)
             col = (255, 200, 60) if i % 3 else (255, 110, 20)
             self.frame.fill(col, (int(x), int(y), 1 + i % 2, 1 + i % 2))
+
     def begin(self):
         """Neues Bild: Decke und Boden."""
         f = self.frame
@@ -188,7 +189,7 @@ class Window:
         pygame.event.pump()
 
     def read_key(self):
-        from albus import Quit
+        from values import Quit
         if self.script is not None:  # Tasten aus ALBUS_KEYS, danach Ende
             if not self.script:
                 raise Quit()

@@ -6,7 +6,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from extract_errors import extract, ROOT
+from extract_errors import extract, ROOT  # noqa: E402
 
 # (fr, es, pt) - gleiche Reihenfolge wie extract()
 T = [

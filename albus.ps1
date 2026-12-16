@@ -65,7 +65,7 @@ $name.example.com {
     reverse_proxy $name:8080
 }
 "@
-        Write-Host "Geschrieben: Dockerfile, .dockerignore, Caddyfile.snippet`nHinweis: Der Ordner albus (albus.py, dbx.py, lib) muss neben das Dockerfile kopiert werden, bevor du baust. Hochladen und Deployen machst du selbst."
+        Write-Host "Geschrieben: Dockerfile, .dockerignore, Caddyfile.snippet`nHinweis: Der Ordner albus (albus.py, src, lib) muss neben das Dockerfile kopiert werden, bevor du baust. Hochladen und Deployen machst du selbst."
     }
     default {
         Get-Content $PSCommandPath -TotalCount 7 | ForEach-Object { $_ -replace '^# ?', '' }

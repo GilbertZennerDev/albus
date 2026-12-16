@@ -6,8 +6,11 @@ Aufruf: python overview.py
 import glob
 import html
 import os
+import sys
 
-from albus import LIB_DIR, block_lines, logical_lines, tokens
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "src"))
+from packages import LIB_DIR  # noqa: E402
+from syntax import block_lines, logical_lines, tokens  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 E = html.escape

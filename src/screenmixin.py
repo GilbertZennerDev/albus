@@ -6,7 +6,7 @@ import sys
 from values import AlbusError, World, ascii_of
 
 
-ARROWS ={"H": "up", "P": "down", "K": "left", "M": "right",
+ARROWS = {"H": "up", "P": "down", "K": "left", "M": "right",
           "G": "home", "O": "end", "S": "delete"}
 
 
@@ -32,7 +32,6 @@ class SimCar:
             w.move(self.v * dt)
         if self.v or self.w:
             w.trail.append((w.x, w.y))
-
 
 
 class ScreenMixin:

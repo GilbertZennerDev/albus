@@ -4,7 +4,11 @@ Aufruf: python tools\diagram.py datei.alb [aus.html]      (nur ansehen)
 Jede Funktion (fn) und jedes Hauptprogramm (prog) ist eine Insel mit ihrem Code.
 Eine Brücke läuft von der Zeile, die eine andere Funktion aufruft, zu dieser Funktion.
 Dateien aus `use` werden mitgeladen. Der Text bleibt die Wahrheit, das Netz wird nur daraus berechnet."""
-import sys, re, html, os, json
+import sys
+import re
+import html
+import os
+import json
 
 
 def parse(src):
@@ -405,7 +409,8 @@ class Run:
     MAX_CHARS = 2_000_000
 
     def __init__(self, proc):
-        import threading, time
+        import threading
+        import time
         self.proc, self.chunks, self.done, self.stopped = proc, [], False, False
         self.lock, self.t0, self.size, self.end = threading.Lock(), time.time(), 0, None
         self.id = str(int(self.t0 * 1000))
@@ -458,7 +463,9 @@ class Run:
 
 
 def serve(path, port):
-    import subprocess, threading, time
+    import subprocess
+    import threading
+    import time
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
     from urllib.parse import urlparse, parse_qs
 

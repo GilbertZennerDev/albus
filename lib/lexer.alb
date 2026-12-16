@@ -35,9 +35,29 @@ init counter yy_best_len
 init counter yy_suppress
 init counter yy_bol
 init counter yy_cond
+init counter yy_rejected
+init counter yy_use_reject
+init counter yy_has_enter
+init counter yy_more_flag
+init counter yy_more_len
+init counter yy_sv_pos
+init counter yy_sv_line
+init counter yy_sv_bol
+init counter yy_nc
+init counter yy_cap
+init counter yy_ci
+init counter yy_dup
+init counter yy_back
+init counter yy_w
+init counter yy_res
+init counter yy_ucode
 init counter yylineno
 init counter yyleng
 init text yytext
+init text yy_more_text
+init thing yy_cand_rule
+init thing yy_cand_len
+init thing yy_cand_used
 init thing yy_in
 save 1 as yy_bol
 save 1 as yy_cond
@@ -50,6 +70,7 @@ fn begin with condition:
 fn yylex:
     save read_stdin as yy_in
     save size of yy_in as yy_n
+    if yy_has_enter equal 1 exec yy_enter
     loop until yy_done equals 1:
         exec yy_step
 
@@ -62,6 +83,7 @@ fn yy_step:
     save 0 as yy_best_rule
     save 0 as yy_best_len
     save 0 as yy_stop
+    save 0 as yy_nc
     loop until yy_stop equals 1:
         exec yy_scan_one
     exec yy_finish
@@ -129,12 +151,14 @@ fn yy_take:
     save yy_off as yy_len
     save item minus yy_cr and 1 of yy_tstamp as yy_ts
     if yy_ts equal yy_attempt save item minus yy_cr and 1 of yy_tpos as yy_len
+    if yy_use_reject equal 1 exec yy_cand_add
     save 0 as yy_better
     if yy_best_rule lt 1 save 1 as yy_better
     if yy_len mt yy_best_len save 1 as yy_better
     if yy_len equal yy_best_len exec yy_tie
     if yy_better equal 1 exec yy_set_best
-    save yy_kend as yy_k
+    if yy_use_reject equal 1 up yy_k
+    if yy_use_reject equal 0 save yy_kend as yy_k
 
 fn yy_tie:
     if yy_cr lt yy_best_rule save 1 as yy_better
@@ -152,9 +176,16 @@ fn yy_nomatch:
     if yy_pos equal yy_n exec yy_eof
     if yy_pos lt yy_n exec yy_echo1
 
+# Ende der Eingabe: yywrap fragen (0 = weiterlesen, sonst fertig); der Standard-yywrap gibt 1
 fn yy_eof:
     save 0 as yy_suppress
+    save yywrap as yy_w
     save 1 as yy_done
+    if yy_w equal 0 save 0 as yy_done
+
+fn yywrap:
+    save 1 as yy_res
+    yy_res
 
 fn yy_echo1:
     save plus yy_pos and 1 as yy_ix
@@ -170,16 +201,195 @@ fn yy_nl1:
     save 1 as yy_bol
     up yylineno
 
+# Treffer merken (für REJECT: Stelle, Zeilennummer, Zeilenanfang), dann Aktion; bei REJECT die nächste Möglichkeit
 fn yy_matched:
+    save yy_pos as yy_sv_pos
+    save yylineno as yy_sv_line
+    save yy_bol as yy_sv_bol
+    exec yy_apply
+    if yy_rejected equal 1 exec yy_reject_loop
+
+# eine Möglichkeit (yy_best_rule, yy_best_len) ab yy_sv_pos anwenden
+fn yy_apply:
+    save yy_sv_pos as yy_pos
+    save yy_sv_line as yylineno
+    save yy_sv_bol as yy_bol
+    save 0 as yy_rejected
     save 0 as yy_suppress
     if yy_best_len equal 0 save 1 as yy_suppress
     save plus yy_pos and yy_best_len as yy_t2
     save minus yy_t2 and 1 as yy_t2
     save text_of yy_in and yy_pos and yy_t2 as yytext
     save yy_best_len as yyleng
+    if yy_more_flag equal 1 exec yy_prefix_more
     exec yy_count_lines
     save plus yy_pos and yy_best_len as yy_pos
     exec yy_dispatch
+
+# yymore: der Text der letzten Regel kommt vor den neuen Treffer
+fn yy_prefix_more:
+    save join yy_more_text and yytext as yytext
+    save plus yyleng and yy_more_len as yyleng
+    save 0 as yy_more_flag
+
+fn yymore:
+    save yytext as yy_more_text
+    save yyleng as yy_more_len
+    save 1 as yy_more_flag
+
+# echo = ECHO: yytext unverändert ausgeben
+fn echo:
+    put yytext
+
+# yyless N: nur die ersten N Bytes des Treffers behalten, der Rest wird neu gelesen
+fn yyless with keep:
+    if keep lt 0 save 0 as keep
+    if keep mt yyleng save yyleng as keep
+    save minus yyleng and keep as yy_back
+    save minus yy_pos and yy_back as yy_j
+    loop until yy_j equals yy_pos:
+        if item yy_j of yy_in equal 10 exec yy_line_back
+        up yy_j
+    save minus yy_pos and yy_back as yy_pos
+    save minus yy_pos and 1 as yy_t2
+    save minus yy_pos and keep as yy_t
+    save text_of yy_in and yy_t and yy_t2 as yytext
+    save keep as yyleng
+    if yy_back mt 0 exec yy_bol_back
+
+fn yy_line_back:
+    if yylineno mt 1 down yylineno
+
+# nach dem Zurückspulen: Zeilenanfang = vorheriges Byte war ein Zeilenende (am Anfang des Treffers: wie vorher)
+fn yy_bol_back:
+    save yy_sv_bol as yy_bol
+    if yy_pos mt yy_sv_pos exec yy_bol_byte
+
+fn yy_bol_byte:
+    save 0 as yy_bol
+    if item minus yy_pos and 1 of yy_in equal 10 save 1 as yy_bol
+
+# input: nächstes Byte als Zahl lesen (-1 am Ende der Eingabe)
+fn input:
+    save -1 as yy_res
+    save plus yy_pos and 1 as yy_ix
+    if yy_ix lt plus yy_n and 1 exec yy_input_byte
+    yy_res
+
+fn yy_input_byte:
+    save item minus yy_ix and 1 of yy_in as yy_res
+    save yy_ix as yy_pos
+    save 0 as yy_bol
+    if yy_res equal 10 exec yy_nl1
+
+# unput CODE: das Byte (Zahl) wieder vor die Eingabe legen
+fn unput with code:
+    save code as yy_ucode
+    if yy_pos equal 0 exec yy_unput_front
+    if yy_pos mt 0 exec yy_unput_back
+    if code equal 10 exec yy_line_back
+
+fn yy_unput_back:
+    save yy_ucode to item minus yy_pos and 1 of yy_in
+    down yy_pos
+
+# nichts davor: die Eingabe um ein Byte nach vorn verlängern
+fn yy_unput_front:
+    init thing yy_new
+    add yy_ucode to yy_new
+    save 0 as yy_j
+    loop until yy_j equals yy_n:
+        add item yy_j of yy_in to yy_new
+        up yy_j
+    save yy_new as yy_in
+    up yy_n
+
+# char_of CODE: das Byte als Text (zum Ausgeben von input)
+fn char_of with code:
+    init thing yy_cb
+    add code to yy_cb
+    text_of yy_cb and 0 and 0
+
+# reject: die nächstbeste Regel nehmen (der Rest der Aktion wird übersprungen)
+fn reject:
+    save 1 as yy_rejected
+
+fn yy_reject_loop:
+    loop until yy_rejected equals 0:
+        exec yy_reject_next
+
+fn yy_reject_next:
+    exec yy_cand_mark
+    exec yy_cand_pick
+    if yy_best_rule equal 0 exec yy_reject_fallback
+    if yy_best_rule mt 0 exec yy_apply
+
+# alle Möglichkeiten abgelehnt: wie kein Treffer (ein Byte ausgeben, oder Ende)
+fn yy_reject_fallback:
+    save 0 as yy_rejected
+    save yy_sv_pos as yy_pos
+    save yy_sv_line as yylineno
+    save yy_sv_bol as yy_bol
+    exec yy_nomatch
+
+# Möglichkeiten (Regel, Länge) für REJECT sammeln, ohne Doppelte
+fn yy_cand_add:
+    save 0 as yy_dup
+    save 0 as yy_ci
+    loop until yy_ci equals yy_nc:
+        exec yy_cand_cmp
+        up yy_ci
+    if yy_dup equal 0 exec yy_cand_store
+
+fn yy_cand_cmp:
+    if item yy_ci of yy_cand_rule equal yy_cr exec yy_cand_cmp2
+
+fn yy_cand_cmp2:
+    if item yy_ci of yy_cand_len equal yy_len save 1 as yy_dup
+
+fn yy_cand_store:
+    if yy_nc lt yy_cap exec yy_cand_over
+    if yy_nc equal yy_cap exec yy_cand_grow
+    up yy_nc
+
+fn yy_cand_over:
+    save yy_cr to item yy_nc of yy_cand_rule
+    save yy_len to item yy_nc of yy_cand_len
+    save 0 to item yy_nc of yy_cand_used
+
+fn yy_cand_grow:
+    add yy_cr to yy_cand_rule
+    add yy_len to yy_cand_len
+    add 0 to yy_cand_used
+    up yy_cap
+
+# die gerade abgelehnte Möglichkeit abhaken
+fn yy_cand_mark:
+    save 0 as yy_ci
+    loop until yy_ci equals yy_nc:
+        if item yy_ci of yy_cand_rule equal yy_best_rule exec yy_cand_mark2
+        up yy_ci
+
+fn yy_cand_mark2:
+    if item yy_ci of yy_cand_len equal yy_best_len save 1 to item yy_ci of yy_cand_used
+
+# beste unabgehakte Möglichkeit: längste zuerst, bei Gleichstand die frühere Regel (0 = keine mehr)
+fn yy_cand_pick:
+    save 0 as yy_best_rule
+    save 0 as yy_best_len
+    save 0 as yy_ci
+    loop until yy_ci equals yy_nc:
+        if item yy_ci of yy_cand_used equal 0 exec yy_pick_consider
+        up yy_ci
+
+fn yy_pick_consider:
+    save item yy_ci of yy_cand_rule as yy_cr
+    save item yy_ci of yy_cand_len as yy_len
+    save 0 as yy_better
+    if yy_best_rule equal 0 save 1 as yy_better
+    if yy_len mt yy_best_len save 1 as yy_better
+    if yy_len equal yy_best_len exec yy_tie
+    if yy_better equal 1 exec yy_set_best
 
 # Zeilen zählen und merken, ob der Treffer mit einem Zeilenende aufhörte (dann beginnt die nächste Zeile)
 fn yy_count_lines:
